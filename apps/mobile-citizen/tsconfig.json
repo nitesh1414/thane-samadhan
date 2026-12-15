@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-native",
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@ts360/shared": ["../../packages/shared/src/index.ts"],
+      "@ts360/mobile-core": ["../../packages/mobile-core/src/index.ts"]
+    }
+  },
+  "include": ["app/**/*.ts", "app/**/*.tsx", "src/**/*.ts", "src/**/*.tsx"]
+}

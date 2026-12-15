@@ -1,0 +1,113 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ts360-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ts360_root_change_me}
+      MYSQL_DATABASE: ${DB_NAME:-thane_samadhan}
+      MYSQL_USER: ${DB_USER:-ts360}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-ts360_change_me}
+      TZ: Asia/Kolkata
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.mysql.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-ts360_root_change_me}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: ts360-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  intelligence:
+    build:
+      context: .
+      dockerfile: services/intelligence/Dockerfile
+    container_name: ts360-intelligence
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Kolkata
+      CLOUD_REGION: ap-south-1
+      DB_CLIENT: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-ts360}
+      DB_PASSWORD: ${DB_PASSWORD:-ts360_change_me}
+      DB_NAME: ${DB_NAME:-thane_samadhan}
+    ports:
+      - "8001:8001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    container_name: ts360-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      TZ: Asia/Kolkata
+      CLOUD_REGION: ap-south-1
+      PORT: 4000
+      HOST: 0.0.0.0
+      DB_CLIENT: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-ts360}
+      DB_PASSWORD: ${DB_PASSWORD:-ts360_change_me}
+      DB_NAME: ${DB_NAME:-thane_samadhan}
+      REDIS_URL: redis://redis:6379
+      INTELLIGENCE_URL: http://intelligence:8001
+      JWT_SECRET: ${JWT_SECRET:-replace-with-strong-64-char-secret}
+      DEMO_OTP_MODE: ${DEMO_OTP_MODE:-true}
+      AUTO_SEED: "true"
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-ts360_verify_token}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+    ports:
+      - "4000:4000"
+    volumes:
+      - uploads_data:/app/data/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      intelligence:
+        condition: service_started
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: ts360-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+volumes:
+  mysql_data:
+  redis_data:
+  uploads_data:

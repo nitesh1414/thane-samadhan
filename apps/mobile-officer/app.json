@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "TS360 Officer",
+    "slug": "thane-samadhan-officer",
+    "scheme": "ts360officer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F4F6F9",
+    "ios": {
+      "bundleIdentifier": "in.gov.thanecity.samadhan360.officer",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Scan complaint and municipal asset QR tags during supervisory inspections.",
+        "NSLocationWhenInUseUsageDescription": "View live ward complaint map and officer locations."
+      }
+    },
+    "android": {
+      "package": "in.gov.thanecity.samadhan360.officer",
+      "permissions": ["CAMERA", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      ["expo-camera", { "cameraPermission": "Allow TS360 Officer to scan QR codes during ward inspection." }],
+      ["expo-location", { "locationWhenInUsePermission": "Allow TS360 Officer to access location for ward GIS supervision." }],
+      ["expo-notifications", { "color": "#0F2D52" }]
+    ],
+    "extra": {
+      "apiUrl": "http://10.0.2.2:4000",
+      "region": "ap-south-1"
+    }
+  }
+}
