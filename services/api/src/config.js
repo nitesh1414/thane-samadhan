@@ -31,7 +31,7 @@ module.exports = {
   MYSQL_PORT: Number(process.env.MYSQL_PORT || 3306),
   MYSQL_DATABASE: process.env.MYSQL_DATABASE || 'thane_samadhan',
   MYSQL_USER: process.env.MYSQL_USER || 'ts360_user',
-  MYSQL_PASSWORD: process.env.MYSQL_PASSWORD || 'ts360_secure_password',
+  MYSQL_PASSWORD: process.env.MYSQL_PASSWORD ?? '',
   MYSQL_POOL_SIZE: Number(process.env.MYSQL_POOL_SIZE || 15),
   MYSQL_SSL: (process.env.MYSQL_SSL || 'false').toLowerCase() === 'true',
   SQLITE_PATH: resolvePath(process.env.SQLITE_PATH, './data/thane_samadhan.db'),

@@ -10,7 +10,7 @@ MYSQL_HOST = os.getenv("MYSQL_HOST", "127.0.0.1")
 MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
 MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "thane_samadhan")
 MYSQL_USER = os.getenv("MYSQL_USER", "ts360_user")
-MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "ts360_secure_password")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "")
 MYSQL_SSL = os.getenv("MYSQL_SSL", "false").lower() == "true"
 
 _raw_sqlite = os.getenv("SQLITE_PATH", "./data/thane_samadhan.db")
