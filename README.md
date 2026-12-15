@@ -2,7 +2,7 @@
 
 **Official Civic Governance Platform for Thane Municipal Corporation (ठाणे महानगरपालिका · TMC)**
 
-A complete, production-structured civic platform spanning a **Citizen Web Portal**, **Admin Command Center**, **Field/Officer Web Workbenches**, **three dedicated React Native (Expo 58) Android & iOS mobile apps**, a **Node.js (Express + WebSocket) API**, and a **Python (FastAPI) GIS & Triage Intelligence microservice** — with full **English, Marathi (मराठी), and Hindi (हिंदी)** localization.
+A complete, production-structured civic platform spanning a **Citizen Web Portal**, **Admin Command Center**, **Field/Officer Web Workbenches**, **three dedicated React Native (Expo 58) Android & iOS mobile apps**, a **Node.js (Express + WebSocket) API**, and a **Python (FastAPI) GIS & Triage Intelligence microservice** — with **Google Translator** live page translation (defaulting to **English, Marathi, and Hindi**, with an Admin UI to add or delete languages).
 
 ---
 
@@ -14,7 +14,7 @@ A complete, production-structured civic platform spanning a **Citizen Web Portal
 - **Water Tanker Tracking & OTP Verification (`/tankers`)**: Live GPS fleet map, tanker request booking, admin dispatch, and 4-digit OTP delivery verification.
 - **Setu Appointment Booking (`/setu`)**: 6 Setu Suvidha Kendras, 8 municipal certificate services, live hourly slot availability, and QR-coded appointment tokens.
 - **Welfare Schemes (`/schemes`)**: Multilingual searchable directory (8 schemes) with interactive eligibility checker and interest submission.
-- **Admin Command Center (`/admin/*`)**: Live KPI dashboard & Recharts analytics, centralized filterable complaint queue + CSV export, slide-over dossier drawer, GIS Command Map with ward polygons, hotspots, tankers & live field staff markers, L1–L3 SLA monitor & escalation engine, editable SLA policies, officer performance leaderboard & routing rules, Setu/feedback oversight, and WhatsApp/Push/QR logs.
+- **Admin Command Center (`/admin/*`)**: Live KPI dashboard & Recharts analytics, centralized filterable complaint queue + CSV export, slide-over dossier drawer, GIS Command Map with ward polygons, hotspots, tankers & live field staff markers, L1–L3 SLA monitor & escalation engine, editable SLA policies, officer performance leaderboard & routing rules, Setu/feedback oversight, **Google Translator language manager (`/admin/languages`)** to add/delete enabled languages in real time, and WhatsApp/Push/QR logs.
 - **Dedicated Field Staff & Officer Workflows**:
   - Live responsive browser companions: `/field` and `/officer` (with offline simulation toggle, local sync queue, GPS/QR verify, before/after upload, and tanker OTP verification).
   - Three standalone **Expo 58** mobile apps (`apps/mobile-citizen`, `apps/mobile-field`, `apps/mobile-officer`) backed by **`expo-sqlite`** offline storage & automatic batch sync.
@@ -45,13 +45,13 @@ A complete, production-structured civic platform spanning a **Citizen Web Portal
 │   ├── mobile-field/        # Expo 58 Field Staff Android & iOS app (offline SQLite)
 │   └── mobile-officer/      # Expo 58 Ward/Dept Officer Android & iOS app
 ├── packages/
-│   ├── shared/              # Shared TypeScript types, constants, QR parser, EN/MR/HI i18n
+│   ├── shared/              # Shared TypeScript types, constants, QR parser, Google Translate catalog
 │   └── mobile-core/         # Shared Expo 58 theme, API, expo-sqlite sync engine, QR & OTP UI
 ├── services/
 │   ├── api/                 # Node.js Express REST API, WebSocket hub, SLA & WhatsApp engines
 │   └── intelligence/        # Python FastAPI GIS, hotspot, EN/MR/HI triage & analytics service
 ├── database/
-│   └── schema.mysql.sql     # MySQL 8.0 schema (21 InnoDB utf8mb4 tables)
+│   └── schema.mysql.sql     # MySQL 8.0 schema (22 InnoDB utf8mb4 tables)
 ├── infra/
 │   ├── nginx/default.conf   # Production reverse proxy & SPA config
 │   ├── k8s/deployment.yaml  # Kubernetes deployments & HPA (ap-south-1)

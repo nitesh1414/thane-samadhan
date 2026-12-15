@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Calendar, CheckCircle2, Clock, FileText, MapPin, Phone, Search } from 'lucide-react';
-import { localized, type SetuAppointment, type SetuCenter, type SetuService } from '@ts360/shared';
+import type { SetuAppointment, SetuCenter, SetuService } from '@ts360/shared';
 import { api } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
-import { useI18n } from '../../contexts/I18nContext';
+import { useTranslator } from '../../contexts/TranslatorContext';
 import { useToast } from '../../contexts/ToastContext';
 import { todayIsoDate } from '../../lib/format';
 import { QrCodeCard } from '../../components/QrCodeCard';
@@ -16,7 +16,7 @@ interface SlotInfo {
 }
 
 export function SetuPage() {
-  const { lang } = useI18n();
+  const { activeLang } = useTranslator();
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -91,7 +91,7 @@ export function SetuPage() {
           applicant_phone: phone,
           appointment_date: date,
           time_slot: selectedSlot,
-          language: lang,
+          language: activeLang,
         }),
       });
       setConfirmed(res.appointment);
@@ -159,7 +159,7 @@ export function SetuPage() {
               <label className="label-field">Select Setu Kendra</label>
               <select value={centerId} onChange={(e) => setCenterId(e.target.value)} className="input-field">
                 {centers.map((c) => (
-                  <option key={c.id} value={c.id}>{localized(c as any, 'name', lang)}</option>
+                  <option key={c.id} value={c.id}>{c.name_en}</option>
                 ))}
               </select>
             </div>
@@ -168,7 +168,7 @@ export function SetuPage() {
               <select value={serviceCode} onChange={(e) => setServiceCode(e.target.value)} className="input-field">
                 {services.map((s) => (
                   <option key={s.code} value={s.code}>
-                    {localized(s as any, 'name', lang)} (₹{s.fee_inr})
+                    {s.name_en} (₹{s.fee_inr})
                   </option>
                 ))}
               </select>
@@ -239,7 +239,7 @@ export function SetuPage() {
             <div className="card p-5 space-y-3">
               <div className="flex items-center gap-2 text-civic-900 font-extrabold text-sm">
                 <FileText className="w-4 h-4 text-saffron-600" />
-                {localized(activeService as any, 'name', lang)}
+                {activeService.name_en}
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">

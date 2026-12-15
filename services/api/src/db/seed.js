@@ -95,8 +95,28 @@ function dateOffset(days) {
   return d.toISOString().slice(0, 10);
 }
 
+const DEFAULT_LANGUAGES = [
+  { code: 'en', name: 'English', native_name: 'English', is_default: 1, sort_order: 1 },
+  { code: 'mr', name: 'Marathi', native_name: 'मराठी', is_default: 0, sort_order: 2 },
+  { code: 'hi', name: 'Hindi', native_name: 'हिंदी', is_default: 0, sort_order: 3 },
+];
+
+async function ensureDefaultLanguages() {
+  const row = await db.queryOne('SELECT COUNT(*) AS cnt FROM translator_languages');
+  if (Number(row?.cnt || 0) > 0) return;
+  const now = db.nowSql();
+  for (const lang of DEFAULT_LANGUAGES) {
+    await db.execute(
+      `INSERT INTO translator_languages (code, name, native_name, is_default, sort_order, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [lang.code, lang.name, lang.native_name, lang.is_default, lang.sort_order, now]
+    );
+  }
+}
+
 async function seedIfEmpty({ force = false } = {}) {
   copySeedAssets();
+  await ensureDefaultLanguages();
   const existing = await db.queryOne('SELECT COUNT(*) AS cnt FROM wards');
   if (!force && Number(existing?.cnt || 0) > 0) {
     return false;

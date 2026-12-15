@@ -15,8 +15,7 @@ import {
   ShieldCheck,
   Smartphone,
 } from 'lucide-react';
-import { localized, type Category } from '@ts360/shared';
-import { useI18n } from '../../contexts/I18nContext';
+import type { Category } from '@ts360/shared';
 import { api } from '../../lib/api';
 import { CategoryIcon } from '../../components/Badges';
 
@@ -32,7 +31,6 @@ interface PublicStats {
 }
 
 export function HomePage() {
-  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [ticket, setTicket] = useState('');
   const [stats, setStats] = useState<PublicStats | null>(null);
@@ -54,12 +52,12 @@ export function HomePage() {
   };
 
   const services = [
-    { to: '/report', icon: FilePlus2, color: 'bg-saffron-50 text-saffron-600', title: t('services.report.title'), desc: t('services.report.desc') },
-    { to: '/track', icon: Search, color: 'bg-blue-50 text-blue-700', title: t('services.track.title'), desc: t('services.track.desc') },
-    { to: '/qr', icon: QrCode, color: 'bg-civic-50 text-civic-800', title: t('services.qr.title'), desc: t('services.qr.desc') },
-    { to: '/tankers', icon: Droplets, color: 'bg-cyan-50 text-cyan-700', title: t('services.tankers.title'), desc: t('services.tankers.desc') },
-    { to: '/setu', icon: CalendarCheck, color: 'bg-emerald-50 text-emerald-700', title: t('services.setu.title'), desc: t('services.setu.desc') },
-    { to: '/schemes', icon: HeartHandshake, color: 'bg-violet-50 text-violet-700', title: t('services.schemes.title'), desc: t('services.schemes.desc') },
+    { to: '/report', icon: FilePlus2, color: 'bg-saffron-50 text-saffron-600', title: 'Report Civic Issue', desc: 'Upload photos, pin GPS location, auto-route to your ward with SLA deadline.' },
+    { to: '/track', icon: Search, color: 'bg-blue-50 text-blue-700', title: 'Track Complaint', desc: 'Real-time timeline, field verification proof, before & after photos, feedback.' },
+    { to: '/qr', icon: QrCode, color: 'bg-civic-50 text-civic-800', title: 'QR-Based Reporting', desc: 'Scan municipal QR codes on waste bins, poles, bus stops, and tanker points.' },
+    { to: '/tankers', icon: Droplets, color: 'bg-cyan-50 text-cyan-700', title: 'Water Tanker Tracker', desc: 'Track live TMC water tankers, request supply, verify delivery via QR & OTP.' },
+    { to: '/setu', icon: CalendarCheck, color: 'bg-emerald-50 text-emerald-700', title: 'Setu Appointments', desc: 'Book timed token slots for income, domicile, birth, and municipal certificates.' },
+    { to: '/schemes', icon: HeartHandshake, color: 'bg-violet-50 text-violet-700', title: 'Welfare Schemes', desc: 'Explore Maharashtra & TMC citizen schemes and check instant eligibility.' },
   ];
 
   return (
@@ -82,26 +80,26 @@ export function HomePage() {
           <div className="max-w-2xl space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/12 backdrop-blur-sm border border-white/20 px-3.5 py-1 text-xs font-semibold text-amber-200">
               <MapPin className="w-3.5 h-3.5 text-saffron-500" />
-              {t('hero.badge')}
+              Digital Thane · Smart Civic Governance · 9 Prabhaag Samitis
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.12]">
-              {t('hero.title')}
+              Your Civic Voice, Resolved in 360°
             </h1>
 
             <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
-              {t('hero.subtitle')}
+              Report potholes, waterlogging, sanitation, streetlights, and municipal issues with GPS, photos, QR scan, or WhatsApp. Track live ward-level resolution with guaranteed SLAs.
             </p>
 
             {/* Primary CTAs */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link to="/report" className="btn-accent !px-5 !py-3 !text-sm shadow-lg">
                 <FilePlus2 className="w-4 h-4" />
-                {t('hero.reportCta')}
+                Report a Civic Issue
               </Link>
               <Link to="/qr" className="inline-flex items-center gap-2 rounded-lg bg-white/12 hover:bg-white/20 backdrop-blur border border-white/25 px-4 py-3 text-sm font-semibold text-white transition">
                 <QrCode className="w-4 h-4" />
-                {t('hero.qrCta')}
+                Scan Municipal QR
               </Link>
               <Link to="/whatsapp" className="inline-flex items-center gap-2 rounded-lg bg-emerald-600/90 hover:bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition">
                 <MessageCircle className="w-4 h-4" />
@@ -118,12 +116,12 @@ export function HomePage() {
                     type="text"
                     value={ticket}
                     onChange={(e) => setTicket(e.target.value)}
-                    placeholder={t('hero.trackPlaceholder')}
+                    placeholder="Enter ticket number (e.g. TMC-2026-00101)"
                     className="w-full px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
                   />
                 </div>
                 <button type="submit" className="btn-primary !rounded-lg !px-4 !py-2 !text-xs sm:!text-sm shrink-0">
-                  {t('hero.trackBtn')}
+                  Track Status
                 </button>
               </div>
               <div className="mt-2 text-[11px] text-slate-300 flex items-center gap-2 flex-wrap">
@@ -143,10 +141,10 @@ export function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[
-            { label: t('stats.resolved'), value: stats ? `${stats.resolved_complaints} / ${stats.total_complaints}` : '—', sub: `${stats?.open_complaints ?? 0} currently active`, icon: CheckCircle2, accent: 'text-emerald-600' },
-            { label: t('stats.sla'), value: stats ? `${stats.sla_compliance_pct}%` : '—', sub: 'Automated escalation active', icon: ShieldCheck, accent: 'text-civic-700' },
-            { label: t('stats.avgHours'), value: stats ? `${stats.avg_resolution_hours} ${t('common.hours')}` : '—', sub: 'Verified resolution cycle', icon: Clock, accent: 'text-saffron-600' },
-            { label: t('stats.tankers'), value: stats ? `${stats.active_tankers}` : '—', sub: `${stats?.upcoming_setu ?? 0} Setu tokens booked`, icon: Droplets, accent: 'text-cyan-700' },
+            { label: 'Resolved Cases', value: stats ? `${stats.resolved_complaints} / ${stats.total_complaints}` : '—', sub: `${stats?.open_complaints ?? 0} currently active`, icon: CheckCircle2, accent: 'text-emerald-600' },
+            { label: 'SLA Compliance', value: stats ? `${stats.sla_compliance_pct}%` : '—', sub: 'Automated escalation active', icon: ShieldCheck, accent: 'text-civic-700' },
+            { label: 'Avg Resolution', value: stats ? `${stats.avg_resolution_hours} hrs` : '—', sub: 'Verified resolution cycle', icon: Clock, accent: 'text-saffron-600' },
+            { label: 'Active Water Tankers', value: stats ? `${stats.active_tankers}` : '—', sub: `${stats?.upcoming_setu ?? 0} Setu tokens booked`, icon: Droplets, accent: 'text-cyan-700' },
           ].map((k) => {
             const Icon = k.icon;
             return (
@@ -169,8 +167,8 @@ export function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-14">
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-2xl font-extrabold text-civic-900 tracking-tight">{t('services.title')}</h2>
-            <p className="text-sm text-slate-600 mt-1">{t('services.subtitle')}</p>
+            <h2 className="text-2xl font-extrabold text-civic-900 tracking-tight">Essential Civic Services</h2>
+            <p className="text-sm text-slate-600 mt-1">Unified digital access across all nine Thane Prabhaag Samitis.</p>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -203,8 +201,8 @@ export function HomePage() {
       {/* Quick Report by Category */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-14">
         <div className="mb-5">
-          <h2 className="text-xl font-extrabold text-civic-900 tracking-tight">{t('categories.title')}</h2>
-          <p className="text-sm text-slate-600 mt-0.5">{t('categories.subtitle')}</p>
+          <h2 className="text-xl font-extrabold text-civic-900 tracking-tight">Quick Report by Category</h2>
+          <p className="text-sm text-slate-600 mt-0.5">Select an issue type to open the pre-filled reporting form with SLA target.</p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {categories.map((cat) => (
@@ -220,7 +218,7 @@ export function HomePage() {
                 <CategoryIcon icon={cat.icon} className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-bold text-slate-900 truncate">{localized(cat as any, 'name', lang)}</div>
+                <div className="text-xs font-bold text-slate-900 truncate">{cat.name_en}</div>
                 <div className="text-[10px] font-semibold text-slate-500 tabular-nums">SLA: {cat.sla_hours}h</div>
               </div>
             </Link>
@@ -231,13 +229,13 @@ export function HomePage() {
       {/* How It Works */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-14">
         <div className="card p-6 sm:p-8">
-          <h2 className="text-xl font-extrabold text-civic-900 mb-6">{t('workflow.title')}</h2>
+          <h2 className="text-xl font-extrabold text-civic-900 mb-6">How Samadhan 360 Works</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { title: t('workflow.s1'), desc: t('workflow.s1d') },
-              { title: t('workflow.s2'), desc: t('workflow.s2d') },
-              { title: t('workflow.s3'), desc: t('workflow.s3d') },
-              { title: t('workflow.s4'), desc: t('workflow.s4d') },
+              { title: '1. Report Anywhere', desc: 'Web portal, Expo mobile app, street QR sticker, or WhatsApp in your preferred language.' },
+              { title: '2. GIS Auto-Routing', desc: 'FastAPI GIS maps your GPS to the exact Prabhaag Samiti and assigns field staff.' },
+              { title: '3. Verified Field Action', desc: 'Staff verify on-site with GPS geofence, QR scan, and before/after photo evidence.' },
+              { title: '4. SLA & Citizen Feedback', desc: 'Auto-escalation prevents delays. Rate resolution and reopen if unsatisfactory.' },
             ].map((step, i) => (
               <div key={i} className="relative">
                 <div className="w-8 h-8 rounded-lg bg-civic-800 text-white font-extrabold text-sm flex items-center justify-center mb-3">

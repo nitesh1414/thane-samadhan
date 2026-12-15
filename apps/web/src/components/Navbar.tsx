@@ -13,26 +13,24 @@ import {
 } from 'lucide-react';
 import { THANE_HELPLINE } from '@ts360/shared';
 import { useAuth } from '../contexts/AuthContext';
-import { useI18n } from '../contexts/I18nContext';
 import { Emblem } from './Emblem';
-import { LanguageSwitcher } from './LanguageSwitcher';
+import { GoogleTranslateSwitcher } from './GoogleTranslateSwitcher';
 
 export function Navbar() {
-  const { t } = useI18n();
   const { user, openAuthModal, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [portalOpen, setPortalOpen] = useState(false);
 
   const navItems = [
-    { to: '/', label: t('nav.home'), end: true },
-    { to: '/report', label: t('nav.report') },
-    { to: '/track', label: t('nav.track') },
-    { to: '/qr', label: t('nav.qr') },
-    { to: '/tankers', label: t('nav.tankers') },
-    { to: '/setu', label: t('nav.setu') },
-    { to: '/schemes', label: t('nav.schemes') },
-    { to: '/whatsapp', label: t('nav.whatsapp') },
+    { to: '/', label: 'Home', end: true },
+    { to: '/report', label: 'Report Issue' },
+    { to: '/track', label: 'Track' },
+    { to: '/qr', label: 'QR Report' },
+    { to: '/tankers', label: 'Water Tankers' },
+    { to: '/setu', label: 'Setu Booking' },
+    { to: '/schemes', label: 'Welfare Schemes' },
+    { to: '/whatsapp', label: 'WhatsApp Bot' },
   ];
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
@@ -48,12 +46,12 @@ export function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0 truncate">
             <span className="font-semibold text-white truncate">
-              {t('brand.corpLocal')} <span className="hidden sm:inline font-normal text-white/70">| {t('brand.corp')}</span>
+              <span className="notranslate">ठाणे महानगरपालिका</span> <span className="hidden sm:inline font-normal text-white/70">| Thane Municipal Corporation</span>
             </span>
             <span className="hidden md:inline text-white/30">•</span>
             <a href={`tel:${THANE_HELPLINE}`} className="hidden md:inline-flex items-center gap-1 text-white/80 hover:text-white whitespace-nowrap">
               <Phone className="w-3 h-3 text-saffron-500" />
-              {t('brand.helpline')}: <strong className="tabular-nums text-white">{THANE_HELPLINE}</strong>
+              24×7 Helpline: <strong className="tabular-nums text-white">{THANE_HELPLINE}</strong>
             </a>
           </div>
           <div className="flex items-center gap-3 shrink-0">
@@ -71,20 +69,20 @@ export function Navbar() {
                 <div className="absolute right-0 mt-1.5 w-52 rounded-lg bg-white text-slate-800 shadow-elevated border border-slate-200 py-1 z-50">
                   <Link to="/admin" className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold hover:bg-civic-50">
                     <ShieldCheck className="w-4 h-4 text-civic-800" />
-                    {t('nav.admin')}
+                    Admin Center
                   </Link>
                   <Link to="/officer" className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold hover:bg-civic-50">
                     <UserCheck className="w-4 h-4 text-cyan-700" />
-                    {t('nav.officer')}
+                    Officer App
                   </Link>
                   <Link to="/field" className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold hover:bg-civic-50">
                     <HardHat className="w-4 h-4 text-saffron-600" />
-                    {t('nav.field')}
+                    Field App
                   </Link>
                 </div>
               )}
             </div>
-            <LanguageSwitcher compact dark />
+            <GoogleTranslateSwitcher compact dark />
           </div>
         </div>
       </div>
@@ -94,7 +92,7 @@ export function Navbar() {
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
           <Emblem className="w-10 h-10" />
           <div className="leading-tight">
-            <div className="text-base font-extrabold tracking-tight text-civic-900">{t('brand.title')}</div>
+            <div className="text-base font-extrabold tracking-tight text-civic-900">Thane Samadhan 360</div>
             <div className="text-[11px] font-medium text-slate-500 hidden sm:block">TMC Civic Governance</div>
           </div>
         </Link>
@@ -110,7 +108,7 @@ export function Navbar() {
         <div className="flex items-center gap-2 shrink-0">
           <Link to="/admin" className="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-civic-200 bg-civic-50 px-3 py-1.5 text-xs font-semibold text-civic-800 hover:bg-civic-100 transition whitespace-nowrap">
             <ShieldCheck className="w-3.5 h-3.5" />
-            {t('nav.admin')}
+            Admin Center
           </Link>
           {user ? (
             <div className="flex items-center gap-2">
@@ -125,16 +123,16 @@ export function Navbar() {
                   navigate('/');
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                title={t('nav.signOut')}
+                title="Sign Out"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t('nav.signOut')}</span>
+                <span className="hidden sm:inline">Sign Out</span>
               </button>
             </div>
           ) : (
             <button type="button" onClick={openAuthModal} className="btn-primary !py-2 !px-3.5 !text-xs whitespace-nowrap">
               <LogIn className="w-3.5 h-3.5" />
-              {t('nav.signIn')}
+              OTP Sign In
             </button>
           )}
           <button

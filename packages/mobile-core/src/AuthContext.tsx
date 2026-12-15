@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import * as Network from 'expo-network';
-import { translate, type Language, type User } from '@ts360/shared';
-import { clearMobileSession, getStoredUser, saveMobileSession } from './api';
+import { DEFAULT_TRANSLATOR_LANGUAGES, type Language, type TranslatorLanguage, type User } from '@ts360/shared';
+import { clearMobileSession, getStoredUser, mobileApi, saveMobileSession } from './api';
 import { getPendingCount, syncOfflineQueue } from './sqlite';
 import { registerForPushNotifications } from './notifications';
 
@@ -10,7 +10,7 @@ interface MobileCtx {
   ready: boolean;
   lang: Language;
   setLang: (l: Language) => void;
-  t: (k: string) => string;
+  languages: TranslatorLanguage[];
   isOnline: boolean;
   pendingCount: number;
   refreshPending: () => Promise<void>;
@@ -24,7 +24,7 @@ const Ctx = createContext<MobileCtx>({
   ready: false,
   lang: 'en',
   setLang: () => {},
-  t: (k) => k,
+  languages: DEFAULT_TRANSLATOR_LANGUAGES,
   isOnline: true,
   pendingCount: 0,
   refreshPending: async () => {},
@@ -37,8 +37,21 @@ export function MobileProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [lang, setLang] = useState<Language>('en');
+  const [languages, setLanguages] = useState<TranslatorLanguage[]>(DEFAULT_TRANSLATOR_LANGUAGES);
   const [isOnline, setIsOnline] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
+
+  const refreshLanguages = useCallback(async () => {
+    try {
+      const res = await mobileApi<{ languages: TranslatorLanguage[] }>('/public/languages');
+      if (Array.isArray(res.languages) && res.languages.length) {
+        setLanguages(res.languages);
+        setLang((cur) => (res.languages.some((l) => l.code === cur) ? cur : 'en'));
+      }
+    } catch {
+      // keep cached defaults while offline
+    }
+  }, []);
 
   const refreshPending = useCallback(async () => {
     const counts = await getPendingCount().catch(() => ({ total: 0 }));
@@ -61,6 +74,7 @@ export function MobileProvider({ children }: { children: React.ReactNode }) {
       const net = await Network.getNetworkStateAsync().catch(() => ({ isConnected: true }));
       setIsOnline(Boolean(net.isConnected ?? true));
       await refreshPending();
+      await refreshLanguages();
       setReady(true);
     })();
 
@@ -68,13 +82,14 @@ export function MobileProvider({ children }: { children: React.ReactNode }) {
       const online = Boolean(state.isConnected ?? true);
       setIsOnline(online);
       if (online) {
+        refreshLanguages().catch(() => {});
         syncOfflineQueue()
           .then(refreshPending)
           .catch(() => {});
       }
     });
     return () => sub.remove();
-  }, [refreshPending]);
+  }, [refreshPending, refreshLanguages]);
 
   const signIn = useCallback(async (token: string, u: User) => {
     await saveMobileSession(token, u);
@@ -88,10 +103,8 @@ export function MobileProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   }, []);
 
-  const t = useCallback((k: string) => translate(lang, k), [lang]);
-
   return (
-    <Ctx.Provider value={{ user, ready, lang, setLang, t, isOnline, pendingCount, refreshPending, runSync, signIn, signOut }}>
+    <Ctx.Provider value={{ user, ready, lang, setLang, languages, isOnline, pendingCount, refreshPending, runSync, signIn, signOut }}>
       {children}
     </Ctx.Provider>
   );

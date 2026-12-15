@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { KeyRound, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { DEMO_ACCOUNTS, type User } from '@ts360/shared';
 import { useAuth } from '../contexts/AuthContext';
-import { useI18n } from '../contexts/I18nContext';
+import { useTranslator } from '../contexts/TranslatorContext';
 import { useToast } from '../contexts/ToastContext';
 import { api } from '../lib/api';
 
 export function AuthModal() {
-  const { t, lang } = useI18n();
+  const { activeLang } = useTranslator();
   const { authModalOpen, closeAuthModal, loginWithSession } = useAuth();
   const { toast } = useToast();
 
@@ -63,7 +63,7 @@ export function AuthModal() {
     try {
       const res = await api<{ accessToken: string; refreshToken: string; user: User }>('/auth/otp/verify', {
         method: 'POST',
-        body: JSON.stringify({ phone, otp: otp.trim(), full_name: fullName || undefined, preferred_lang: lang }),
+        body: JSON.stringify({ phone, otp: otp.trim(), full_name: fullName || undefined, preferred_lang: activeLang }),
       });
       loginWithSession(res.accessToken, res.refreshToken, res.user);
       toast(`Welcome, ${res.user.full_name} (${res.user.role.replace('_', ' ')})`);
@@ -86,8 +86,8 @@ export function AuthModal() {
               <ShieldCheck className="w-3.5 h-3.5" />
               Role-Based Access · JWT + OTP
             </div>
-            <h2 className="text-lg font-bold">{t('auth.title')}</h2>
-            <p className="text-xs text-white/75 mt-0.5">{t('auth.subtitle')}</p>
+            <h2 className="text-lg font-bold">OTP Authentication</h2>
+            <p className="text-xs text-white/75 mt-0.5">Sign in with your mobile number to access your personalized workspace.</p>
           </div>
           <button onClick={resetAndClose} className="text-white/70 hover:text-white p-1">
             <X className="w-5 h-5" />
@@ -104,7 +104,7 @@ export function AuthModal() {
           {step === 'PHONE' ? (
             <div className="space-y-4">
               <div>
-                <label className="label-field">{t('auth.phone')}</label>
+                <label className="label-field">10-Digit Mobile Number</label>
                 <div className="relative">
                   <Smartphone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
@@ -118,7 +118,7 @@ export function AuthModal() {
                 </div>
               </div>
               <div>
-                <label className="label-field">{t('auth.fullName')}</label>
+                <label className="label-field">Full Name (for new citizens)</label>
                 <input
                   type="text"
                   value={fullName}
@@ -134,7 +134,7 @@ export function AuthModal() {
                 className="btn-primary w-full"
               >
                 <KeyRound className="w-4 h-4" />
-                {loading ? 'Sending...' : t('auth.sendOtp')}
+                {loading ? 'Sending...' : 'Send 6-Digit OTP'}
               </button>
             </div>
           ) : (
@@ -156,7 +156,7 @@ export function AuthModal() {
                 </div>
               )}
               <div>
-                <label className="label-field">{t('auth.enterOtp')}</label>
+                <label className="label-field">Enter 6-Digit OTP</label>
                 <input
                   type="text"
                   maxLength={6}
@@ -168,7 +168,7 @@ export function AuthModal() {
                 />
               </div>
               <button type="submit" disabled={loading || otp.length !== 6} className="btn-accent w-full">
-                {loading ? 'Verifying...' : t('auth.verify')}
+                {loading ? 'Verifying...' : 'Verify & Sign In'}
               </button>
             </form>
           )}
@@ -176,9 +176,9 @@ export function AuthModal() {
           {/* Demo Personas for instant role testing */}
           <div className="pt-4 border-t border-slate-100">
             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              {t('auth.demoTitle')}
+              Quick Demo Personas (Sandbox)
             </div>
-            <p className="text-[11px] text-slate-400 mb-2.5">{t('auth.demoHint')}</p>
+            <p className="text-[11px] text-slate-400 mb-2.5">Click a persona to pre-fill; OTP is displayed in-app when DEMO_OTP_MODE is active.</p>
             <div className="grid grid-cols-1 gap-1.5">
               {DEMO_ACCOUNTS.map((acc) => (
                 <button

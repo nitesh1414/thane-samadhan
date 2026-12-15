@@ -269,3 +269,85 @@ test('8. Analytics overview, officer report & SLA sweep trigger', async () => {
   assert.equal(sweep.status, 200, sweep.text);
   assert.equal(typeof sweep.json.escalated, 'number');
 });
+
+test('9. Google Translator languages: public listing, admin add/delete, RBAC & default protection', async () => {
+  const pub = await req('/api/v1/public/languages');
+  assert.equal(pub.status, 200, pub.text);
+  const codes = pub.json.languages.map((l) => l.code);
+  assert.deepEqual(codes.slice(0, 3), ['en', 'mr', 'hi']);
+  assert.equal(pub.json.default_language, 'en');
+
+  // Non-admin (ward officer / citizen) cannot add or delete languages
+  const officerAdd = await req('/api/v1/admin/languages', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${officerToken}` },
+    body: JSON.stringify({ code: 'gu', name: 'Gujarati', native_name: 'ગુજરાતી' }),
+  });
+  assert.equal(officerAdd.status, 403, officerAdd.text);
+
+  // Admin can view & add a language (case normalized, e.g. GU -> gu, zh-cn -> zh-CN)
+  const addGu = await req('/api/v1/admin/languages', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${adminToken}` },
+    body: JSON.stringify({ code: 'GU', name: 'Gujarati', native_name: 'ગુજરાતી' }),
+  });
+  assert.equal(addGu.status, 201, addGu.text);
+  assert.equal(addGu.json.language.code, 'gu');
+  assert.ok(addGu.json.languages.some((l) => l.code === 'gu'));
+
+  // Duplicate rejected with 409
+  const dupGu = await req('/api/v1/admin/languages', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${adminToken}` },
+    body: JSON.stringify({ code: 'gu', name: 'Gujarati' }),
+  });
+  assert.equal(dupGu.status, 409, dupGu.text);
+
+  // Public cache is invalidated immediately
+  const pubAfterAdd = await req('/api/v1/public/languages');
+  assert.ok(pubAfterAdd.json.languages.some((l) => l.code === 'gu'));
+
+  // Widened language column accepts newly added codes like 'gu' on Setu booking
+  const apptGu = await req('/api/v1/setu/appointments', {
+    method: 'POST',
+    body: JSON.stringify({
+      center_id: 1,
+      service_code: 'INCOME_CERT',
+      applicant_name: 'Gujarati Citizen',
+      applicant_phone: '9820111222',
+      appointment_date: '2026-12-21',
+      time_slot: '11:30 - 12:30',
+      language: 'gu',
+    }),
+  });
+  assert.equal(apptGu.status, 201, apptGu.text);
+  assert.ok(apptGu.json.appointment.token_no.startsWith('SETU-'));
+
+  // Auth profile & complaint creation persist newly added codes like 'gu'
+  const prefGu = await req('/api/v1/auth/me', {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${citizenToken}` },
+    body: JSON.stringify({ preferred_lang: 'gu' }),
+  });
+  assert.equal(prefGu.status, 200, prefGu.text);
+  assert.equal(prefGu.json.user.preferred_lang, 'gu');
+
+  // Cannot delete default source language 'en'
+  const delEn = await req('/api/v1/admin/languages/en', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  assert.equal(delEn.status, 400, delEn.text);
+
+  // Admin can delete non-default language 'gu'
+  const delGu = await req('/api/v1/admin/languages/gu', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  assert.equal(delGu.status, 200, delGu.text);
+  assert.equal(delGu.json.deleted, 'gu');
+  assert.ok(!delGu.json.languages.some((l) => l.code === 'gu'));
+
+  const pubAfterDel = await req('/api/v1/public/languages');
+  assert.ok(!pubAfterDel.json.languages.some((l) => l.code === 'gu'));
+});

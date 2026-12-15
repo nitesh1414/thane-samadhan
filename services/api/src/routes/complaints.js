@@ -205,7 +205,7 @@ router.post('/', optionalAuth, upload.array('photos', 4), async (req, res) => {
       channel: z.enum(['WEB', 'MOBILE', 'QR', 'WHATSAPP', 'HELPLINE']).optional(),
       qr_asset_code: z.string().max(100).optional().nullable(),
       priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).optional(),
-      language: z.enum(['en', 'mr', 'hi']).optional(),
+      language: z.string().trim().min(2).max(16).optional(),
       client_sync_id: z.string().max(100).optional().nullable(),
     })
     .safeParse(body);

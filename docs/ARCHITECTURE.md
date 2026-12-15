@@ -23,7 +23,7 @@
   │  + expo-sqlite offline DB    │       ┌────────────────┐  ┌──────────────┐
   └──────────────────────────────┘       │  MySQL 8.0     │  │   Redis 7    │
                                          │  (utf8mb4,     │  │  (Cache +    │
-                                         │   21 tables)   │  │   BullMQ)    │
+                                         │   22 tables)   │  │   BullMQ)    │
                                          └───────▲────────┘  └──────────────┘
                                                  │
                                     ┌────────────┴────────────────┐
@@ -37,7 +37,7 @@
 ```
 
 ## 2. Database Design (`database/schema.mysql.sql`)
-21 normalized InnoDB (`utf8mb4_unicode_ci`) tables supporting full Devanagari (Marathi & Hindi) text:
+22 normalized InnoDB (`utf8mb4_unicode_ci`) tables supporting full multilingual text (including Devanagari and Google Translator language configuration):
 - **Core**: `wards` (9 TMC Prabhaag Samitis with GeoJSON), `categories` (9 municipal departments + SLA hours), `users` (6 RBAC roles), `otp_codes` (SHA-256 hashed, 5-min TTL, attempt-limited), `routing_rules`.
 - **Grievances**: `qr_assets`, `complaints`, `complaint_photos` (`CITIZEN`, `BEFORE`, `AFTER`), `complaint_updates`, `complaint_verifications` (GPS haversine distance / QR), `sla_escalations` (L1 → L2 → L3), `feedback`.
 - **Civic Services**: `water_tankers`, `tanker_deliveries` (4-digit OTP), `setu_centers`, `setu_services`, `setu_appointments` (capacity-capped hourly slots), `welfare_schemes`.

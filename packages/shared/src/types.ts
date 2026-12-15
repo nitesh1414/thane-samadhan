@@ -1,4 +1,20 @@
-export type Language = 'en' | 'mr' | 'hi';
+export type Language = string;
+
+export interface GoogleLanguageOption {
+  code: string;
+  name: string;
+  native_name: string;
+  region?: 'India' | 'Global';
+}
+
+export interface TranslatorLanguage {
+  code: string;
+  name: string;
+  native_name: string;
+  is_default: number | boolean;
+  sort_order: number;
+  created_at?: string;
+}
 
 export type UserRole =
   | 'CITIZEN'

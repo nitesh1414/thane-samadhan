@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import type { Language, User } from '@ts360/shared';
+import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import type { User } from '@ts360/shared';
 import { mobileApi } from '../api';
 import { useMobile } from '../AuthContext';
 import { COLORS } from '../theme';
@@ -16,7 +16,7 @@ export function OtpLoginScreen({
   demoPhone: string;
   demoLabel: string;
 }) {
-  const { signIn, lang, setLang } = useMobile();
+  const { signIn, lang, setLang, languages } = useMobile();
   const [phone, setPhone] = useState(demoPhone);
   const [otp, setOtp] = useState('');
   const [devOtp, setDevOtp] = useState<string | null>(null);
@@ -63,19 +63,19 @@ export function OtpLoginScreen({
         <Text style={styles.corp}>ठाणे महानगरपालिका · TMC</Text>
         <Text style={styles.title}>{appTitle}</Text>
         <Text style={styles.sub}>{subtitle}</Text>
-        <View style={styles.langRow}>
-          {(['en', 'mr', 'hi'] as Language[]).map((l) => (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.langRow}>
+          {languages.map((l) => (
             <TouchableOpacity
-              key={l}
-              onPress={() => setLang(l)}
-              style={[styles.langPill, lang === l && styles.langPillActive]}
+              key={l.code}
+              onPress={() => setLang(l.code)}
+              style={[styles.langPill, lang === l.code && styles.langPillActive]}
             >
-              <Text style={[styles.langText, lang === l && styles.langTextActive]}>
-                {l === 'en' ? 'EN' : l === 'mr' ? 'मराठी' : 'हिंदी'}
+              <Text style={[styles.langText, lang === l.code && styles.langTextActive]}>
+                {l.native_name || l.name}
               </Text>
             </TouchableOpacity>
           ))}
-        </View>
+        </ScrollView>
       </View>
 
       <View style={styles.card}>

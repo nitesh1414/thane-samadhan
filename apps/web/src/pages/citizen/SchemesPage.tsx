@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, CheckCircle2, ExternalLink, Search, Sparkles, Users, X } from 'lucide-react';
-import { localized, type WelfareScheme } from '@ts360/shared';
+import type { WelfareScheme } from '@ts360/shared';
 import { api } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
-import { useI18n } from '../../contexts/I18nContext';
 import { useToast } from '../../contexts/ToastContext';
 
 const CATEGORIES = ['ALL', 'WOMEN', 'HEALTH', 'HOUSING', 'LIVELIHOOD', 'EDUCATION', 'SENIOR', 'SOCIAL'];
 
 export function SchemesPage() {
-  const { lang } = useI18n();
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -168,11 +166,11 @@ export function SchemesPage() {
                 <span className="rounded bg-civic-50 text-civic-800 px-2 py-0.5">{s.category}</span>
                 <span className="text-slate-400 inline-flex items-center gap-1 tabular-nums"><Users className="w-3 h-3" /> {s.interest_count} interested</span>
               </div>
-              <h3 className="text-base font-extrabold text-civic-900 leading-snug">{localized(s as any, 'title', lang)}</h3>
+              <h3 className="text-base font-extrabold text-civic-900 leading-snug">{s.title_en}</h3>
               <p className="text-[11px] font-medium text-slate-500">{s.department}</p>
-              <p className="text-xs text-slate-600 leading-relaxed">{localized(s as any, 'summary', lang)}</p>
+              <p className="text-xs text-slate-600 leading-relaxed">{s.summary_en}</p>
               <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800">
-                {localized(s as any, 'benefit', lang)}
+                {s.benefit_en}
               </div>
             </div>
             <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
@@ -209,17 +207,17 @@ export function SchemesPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="rounded bg-civic-50 text-civic-800 px-2 py-0.5 text-[10px] font-bold uppercase">{selected.category}</span>
-                <h2 className="text-xl font-extrabold text-civic-900 mt-1">{localized(selected as any, 'title', lang)}</h2>
+                <h2 className="text-xl font-extrabold text-civic-900 mt-1">{selected.title_en}</h2>
                 <p className="text-xs text-slate-500 mt-0.5">{selected.department}</p>
               </div>
               <button onClick={() => setSelected(null)} className="text-slate-400 hover:text-slate-800"><X className="w-5 h-5" /></button>
             </div>
 
             <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm font-bold text-emerald-900">
-              Benefit: {localized(selected as any, 'benefit', lang)}
+              Benefit: {selected.benefit_en}
             </div>
 
-            <p className="text-sm text-slate-700 leading-relaxed">{localized(selected as any, 'summary', lang)}</p>
+            <p className="text-sm text-slate-700 leading-relaxed">{selected.summary_en}</p>
 
             <div>
               <h3 className="label-field">Eligibility Criteria</h3>

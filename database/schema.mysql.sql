@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS users (
   department VARCHAR(64) NULL,
   designation VARCHAR(120) NULL,
   employee_code VARCHAR(32) NULL UNIQUE,
-  preferred_lang ENUM('en', 'mr', 'hi') NOT NULL DEFAULT 'en',
+  preferred_lang VARCHAR(16) NOT NULL DEFAULT 'en',
   whatsapp_opt_in TINYINT(1) NOT NULL DEFAULT 1,
   expo_push_token VARCHAR(255) NULL,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
@@ -156,7 +156,7 @@ CREATE TABLE IF NOT EXISTS complaints (
   closed_at DATETIME NULL,
   reopen_count INT NOT NULL DEFAULT 0,
   ai_triage_summary VARCHAR(255) NULL,
-  language ENUM('en', 'mr', 'hi') NOT NULL DEFAULT 'en',
+  language VARCHAR(16) NOT NULL DEFAULT 'en',
   client_sync_id VARCHAR(100) NULL UNIQUE,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -380,7 +380,7 @@ CREATE TABLE IF NOT EXISTS notification_logs (
   direction ENUM('OUTBOUND', 'INBOUND') NOT NULL DEFAULT 'OUTBOUND',
   recipient_phone VARCHAR(24) NOT NULL,
   template_name VARCHAR(64) NULL,
-  language ENUM('en', 'mr', 'hi') NOT NULL DEFAULT 'en',
+  language VARCHAR(16) NOT NULL DEFAULT 'en',
   message_body TEXT NOT NULL,
   status ENUM('QUEUED', 'SENT', 'SIMULATED', 'DELIVERED', 'RECEIVED', 'FAILED') NOT NULL DEFAULT 'QUEUED',
   provider_message_id VARCHAR(120) NULL,
@@ -415,4 +415,14 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   details_json TEXT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_audit_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 22. Google Translator Enabled Languages (managed by Admin)
+CREATE TABLE IF NOT EXISTS translator_languages (
+  code VARCHAR(16) PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  native_name VARCHAR(80) NOT NULL,
+  is_default TINYINT(1) NOT NULL DEFAULT 0,
+  sort_order INT NOT NULL DEFAULT 100,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

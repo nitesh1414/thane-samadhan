@@ -346,6 +346,15 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   details_json TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+
+CREATE TABLE IF NOT EXISTS translator_languages (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  native_name TEXT NOT NULL,
+  is_default INTEGER NOT NULL DEFAULT 0,
+  sort_order INTEGER NOT NULL DEFAULT 100,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
 `;
 
 module.exports = { SQLITE_SCHEMA_SQL };

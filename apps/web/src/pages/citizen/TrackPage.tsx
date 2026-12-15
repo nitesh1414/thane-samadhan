@@ -10,9 +10,8 @@ import {
   UserCheck,
   Wifi,
 } from 'lucide-react';
-import { localized, type Complaint } from '@ts360/shared';
+import type { Complaint } from '@ts360/shared';
 import { useAuth } from '../../contexts/AuthContext';
-import { useI18n } from '../../contexts/I18nContext';
 import { useRealtime } from '../../contexts/RealtimeContext';
 import { useToast } from '../../contexts/ToastContext';
 import { api } from '../../lib/api';
@@ -25,7 +24,6 @@ import { QrCodeCard } from '../../components/QrCodeCard';
 export function TrackPage() {
   const { ticketNo } = useParams();
   const navigate = useNavigate();
-  const { t, lang } = useI18n();
   const { user, openAuthModal } = useAuth();
   const { subscribe, connected } = useRealtime();
   const { toast } = useToast();
@@ -126,8 +124,8 @@ export function TrackPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-civic-900 tracking-tight">{t('track.title')}</h1>
-          <p className="text-sm text-slate-600 mt-1">{t('track.subtitle')}</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-civic-900 tracking-tight">Track Complaint Status</h1>
+          <p className="text-sm text-slate-600 mt-1">View real-time officer assignment, GPS/QR verification, before/after proof, and SLA countdown.</p>
         </div>
         {connected && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-700 self-start">
@@ -156,7 +154,7 @@ export function TrackPage() {
           />
         </div>
         <button type="submit" className="btn-primary sm:px-6">
-          {t('hero.trackBtn')}
+          Track Status
         </button>
       </form>
 
@@ -169,7 +167,7 @@ export function TrackPage() {
         ))}
       </div>
 
-      {loading && <div className="card p-12 text-center text-sm text-slate-500">{t('common.loading')}</div>}
+      {loading && <div className="card p-12 text-center text-sm text-slate-500">Loading...</div>}
       {error && (
         <div className="card p-6 border-rose-200 bg-rose-50 text-rose-800 text-sm font-medium">{error}</div>
       )}
@@ -209,11 +207,11 @@ export function TrackPage() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-2 border-t border-slate-100">
                 <div>
                   <div className="text-[10px] font-bold uppercase text-slate-500">Ward</div>
-                  <div className="font-semibold text-slate-900 mt-0.5">{localized(complaint as any, 'ward_name', lang)}</div>
+                  <div className="font-semibold text-slate-900 mt-0.5">{complaint.ward_name_en}</div>
                 </div>
                 <div>
                   <div className="text-[10px] font-bold uppercase text-slate-500">Category</div>
-                  <div className="font-semibold text-slate-900 mt-0.5">{localized(complaint as any, 'category_name', lang) || complaint.category_code}</div>
+                  <div className="font-semibold text-slate-900 mt-0.5">{complaint.category_name_en || complaint.category_code}</div>
                 </div>
                 <div>
                   <div className="text-[10px] font-bold uppercase text-slate-500">Assigned Staff</div>
@@ -235,13 +233,13 @@ export function TrackPage() {
 
             {/* Photos */}
             <div className="card p-6 space-y-3">
-              <h3 className="text-sm font-extrabold text-civic-900">{t('track.evidence')}</h3>
+              <h3 className="text-sm font-extrabold text-civic-900">Before & After Photo Evidence</h3>
               <BeforeAfterCompare photos={complaint.photos || []} />
             </div>
 
             {/* Timeline */}
             <div className="card p-6 space-y-4">
-              <h3 className="text-sm font-extrabold text-civic-900">{t('track.timeline')}</h3>
+              <h3 className="text-sm font-extrabold text-civic-900">Resolution Timeline</h3>
               <ol className="relative border-l-2 border-civic-200 ml-2.5 space-y-4">
                 {(complaint.updates || []).map((u) => (
                   <li key={u.id} className="ml-5">
@@ -279,7 +277,7 @@ export function TrackPage() {
             {/* Feedback / Reopen */}
             {['RESOLVED', 'CLOSED'].includes(complaint.status) && (
               <div className="card p-5 space-y-4">
-                <h3 className="text-sm font-extrabold text-civic-900">{t('track.feedbackTitle')}</h3>
+                <h3 className="text-sm font-extrabold text-civic-900">Rate Resolution</h3>
                 {complaint.feedback ? (
                   <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3.5 space-y-1.5">
                     <div className="flex items-center gap-1 text-amber-500">
@@ -309,7 +307,7 @@ export function TrackPage() {
                       className="input-field text-xs"
                     />
                     <button type="submit" disabled={busy} className="btn-primary w-full !text-xs">
-                      {t('track.submitFeedback')}
+                      Submit Feedback
                     </button>
                   </form>
                 )}
@@ -324,7 +322,7 @@ export function TrackPage() {
                   />
                   <button type="button" disabled={busy} onClick={handleReopen} className="btn-secondary w-full !text-xs !text-orange-700 !border-orange-200 hover:!bg-orange-50">
                     <RotateCcw className="w-3.5 h-3.5" />
-                    {t('track.reopen')}
+                    Reopen Complaint
                   </button>
                 </div>
               </div>
@@ -336,7 +334,7 @@ export function TrackPage() {
       {/* My Complaints */}
       <div className="card p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-civic-900">{t('track.myComplaints')}</h2>
+          <h2 className="text-base font-extrabold text-civic-900">My Submitted Complaints</h2>
           {!user && (
             <button type="button" onClick={openAuthModal} className="text-xs font-bold text-civic-700 hover:underline">
               Sign in with OTP to view yours

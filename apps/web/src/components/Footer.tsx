@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Globe, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { THANE_HELPLINE, WHATSAPP_DISPLAY_NUMBER } from '@ts360/shared';
-import { useI18n } from '../contexts/I18nContext';
 import { Emblem } from './Emblem';
 
 export function Footer() {
-  const { t } = useI18n();
   return (
     <footer className="bg-civic-950 text-slate-300 mt-16 border-t border-civic-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -13,8 +11,8 @@ export function Footer() {
           <div className="flex items-center gap-2.5 mb-3">
             <Emblem className="w-9 h-9" inverted />
             <div>
-              <div className="text-sm font-extrabold text-white">{t('brand.title')}</div>
-              <div className="text-[11px] text-slate-400">{t('brand.corp')}</div>
+              <div className="text-sm font-extrabold text-white">Thane Samadhan 360</div>
+              <div className="text-[11px] text-slate-400">Thane Municipal Corporation</div>
             </div>
           </div>
           <p className="text-xs leading-relaxed text-slate-400">

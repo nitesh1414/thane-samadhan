@@ -88,4 +88,17 @@ router.get('/landmarks', async (_req, res) => {
   }
 });
 
+router.get('/languages', async (_req, res) => {
+  const cached = await cache.get('public:languages');
+  if (cached) return res.json(JSON.parse(cached));
+
+  const rows = await db.query(
+    'SELECT code, name, native_name, is_default, sort_order, created_at FROM translator_languages ORDER BY is_default DESC, sort_order ASC, name ASC'
+  );
+  const defaultRow = rows.find((r) => Boolean(r.is_default)) || rows[0];
+  const payload = { languages: rows, default_language: defaultRow?.code || 'en' };
+  await cache.set('public:languages', payload, 60);
+  res.json(payload);
+});
+
 module.exports = router;

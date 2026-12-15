@@ -71,7 +71,7 @@ router.post('/otp/verify', otpLimiter, async (req, res) => {
       phone: z.string().min(10).max(20),
       otp: z.string().length(6),
       full_name: z.string().max(120).optional(),
-      preferred_lang: z.enum(['en', 'mr', 'hi']).optional(),
+      preferred_lang: z.string().trim().min(2).max(16).optional(),
     })
     .safeParse(req.body);
 
@@ -194,7 +194,7 @@ router.patch('/me', requireAuth, async (req, res) => {
   const parsed = z
     .object({
       full_name: z.string().min(2).max(120).optional(),
-      preferred_lang: z.enum(['en', 'mr', 'hi']).optional(),
+      preferred_lang: z.string().trim().min(2).max(16).optional(),
       whatsapp_opt_in: z.boolean().optional(),
       is_on_duty: z.boolean().optional(),
       expo_push_token: z.string().max(255).optional(),

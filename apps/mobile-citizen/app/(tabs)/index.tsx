@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { WHATSAPP_LINK_NUMBER, type Language } from '@ts360/shared';
+import { WHATSAPP_LINK_NUMBER } from '@ts360/shared';
 import { COLORS, mobileApi, useMobile } from '@ts360/mobile-core';
 
 export default function CitizenHome() {
   const router = useRouter();
-  const { user, t, lang, setLang, isOnline, pendingCount, runSync } = useMobile();
+  const { user, lang, setLang, languages, isOnline, pendingCount, runSync } = useMobile();
   const [stats, setStats] = useState<any>(null);
 
   useEffect(() => {
@@ -16,17 +16,17 @@ export default function CitizenHome() {
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
       <View style={styles.banner}>
-        <Text style={styles.greet}>{t('brand.title')}</Text>
+        <Text style={styles.greet}>Thane Samadhan 360</Text>
         <Text style={styles.sub}>Namaste, {user?.full_name} · {isOnline ? 'Online' : 'Offline (SQLite ready)'}</Text>
-        <View style={styles.langRow}>
-          {(['en', 'mr', 'hi'] as Language[]).map((l) => (
-            <TouchableOpacity key={l} onPress={() => setLang(l)} style={[styles.pill, lang === l && styles.pillActive]}>
-              <Text style={[styles.pillTxt, lang === l && styles.pillTxtActive]}>
-                {l === 'en' ? 'EN' : l === 'mr' ? 'मराठी' : 'हिंदी'}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.langRow}>
+          {languages.map((l) => (
+            <TouchableOpacity key={l.code} onPress={() => setLang(l.code)} style={[styles.pill, lang === l.code && styles.pillActive]}>
+              <Text style={[styles.pillTxt, lang === l.code && styles.pillTxtActive]}>
+                {l.native_name || l.name}
               </Text>
             </TouchableOpacity>
           ))}
-        </View>
+        </ScrollView>
       </View>
 
       {pendingCount > 0 && (
@@ -38,25 +38,25 @@ export default function CitizenHome() {
       <View style={styles.statsGrid}>
         <View style={styles.statCard}>
           <Text style={styles.statVal}>{stats ? `${stats.resolved_complaints}/${stats.total_complaints}` : '—'}</Text>
-          <Text style={styles.statLbl}>{t('stats.resolved')}</Text>
+          <Text style={styles.statLbl}>Resolved Cases</Text>
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statVal}>{stats ? `${stats.sla_compliance_pct}%` : '—'}</Text>
-          <Text style={styles.statLbl}>{t('stats.sla')}</Text>
+          <Text style={styles.statLbl}>SLA Compliance</Text>
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statVal}>{stats ? `${stats.active_tankers}` : '—'}</Text>
-          <Text style={styles.statLbl}>{t('stats.tankers')}</Text>
+          <Text style={styles.statLbl}>Active Water Tankers</Text>
         </View>
       </View>
 
       <Text style={styles.section}>Quick Actions</Text>
       <View style={styles.grid}>
         {[
-          { label: t('nav.report'), sub: 'GPS + Photo', route: '/(tabs)/report', bg: COLORS.saffron50, fg: COLORS.saffron600 },
-          { label: t('nav.qr'), sub: 'Street Sticker', route: '/(tabs)/qr', bg: COLORS.navy50, fg: COLORS.navy800 },
-          { label: t('nav.track'), sub: 'Live SLA', route: '/(tabs)/track', bg: '#EFF6FF', fg: '#1D4ED8' },
-          { label: t('nav.tankers'), sub: 'Live GPS & OTP', route: '/(tabs)/services', bg: COLORS.teal50, fg: COLORS.teal700 },
+          { label: 'Report Issue', sub: 'GPS + Photo', route: '/(tabs)/report', bg: COLORS.saffron50, fg: COLORS.saffron600 },
+          { label: 'QR Report', sub: 'Street Sticker', route: '/(tabs)/qr', bg: COLORS.navy50, fg: COLORS.navy800 },
+          { label: 'Track', sub: 'Live SLA', route: '/(tabs)/track', bg: '#EFF6FF', fg: '#1D4ED8' },
+          { label: 'Water Tankers', sub: 'Live GPS & OTP', route: '/(tabs)/services', bg: COLORS.teal50, fg: COLORS.teal700 },
         ].map((item) => (
           <TouchableOpacity key={item.label} style={styles.actionCard} onPress={() => router.push(item.route as any)}>
             <View style={[styles.dot, { backgroundColor: item.bg }]}>

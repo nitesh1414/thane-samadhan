@@ -59,6 +59,19 @@ async function initMySql() {
       .replace(/USE\s+\w+\s*;\s*/i, '');
     await mysqlPool.query(raw);
   }
+  // Widen legacy ENUM('en','mr','hi') columns for admin-added Google Translate languages
+  const migrations = [
+    "ALTER TABLE users MODIFY COLUMN preferred_lang VARCHAR(16) NOT NULL DEFAULT 'en'",
+    "ALTER TABLE complaints MODIFY COLUMN language VARCHAR(16) NOT NULL DEFAULT 'en'",
+    "ALTER TABLE notification_logs MODIFY COLUMN language VARCHAR(16) NOT NULL DEFAULT 'en'",
+  ];
+  for (const stmt of migrations) {
+    try {
+      await mysqlPool.query(stmt);
+    } catch {
+      // Ignore if column already widened or restricted
+    }
+  }
   console.log(`[DB] Connected to MySQL 8 (${config.MYSQL_HOST}:${config.MYSQL_PORT}/${config.MYSQL_DATABASE})`);
 }
 

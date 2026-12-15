@@ -1,4 +1,4 @@
-import type { ComplaintPriority, ComplaintStatus, Language, ParsedQr, UserRole } from './types';
+import type { ComplaintPriority, ComplaintStatus, GoogleLanguageOption, ParsedQr, TranslatorLanguage, UserRole } from './types';
 
 export const THANE_CENTER = {
   lat: 19.2183,
@@ -88,19 +88,60 @@ export const SETU_TIME_SLOTS = [
   '16:30 - 17:30',
 ];
 
-export function localized<T extends Record<string, unknown>>(
-  item: T | null | undefined,
-  field: string,
-  lang: Language
-): string {
-  if (!item) return '';
-  const candidate = item[`${field}_${lang}`];
-  if (typeof candidate === 'string' && candidate.trim()) return candidate;
-  const fallback = item[`${field}_en`];
-  if (typeof fallback === 'string') return fallback;
-  const plain = item[field];
-  return typeof plain === 'string' ? plain : '';
-}
+export const DEFAULT_TRANSLATOR_LANGUAGES: TranslatorLanguage[] = [
+  { code: 'en', name: 'English', native_name: 'English', is_default: 1, sort_order: 1 },
+  { code: 'mr', name: 'Marathi', native_name: 'मराठी', is_default: 0, sort_order: 2 },
+  { code: 'hi', name: 'Hindi', native_name: 'हिंदी', is_default: 0, sort_order: 3 },
+];
+
+export const GOOGLE_TRANSLATE_CATALOG: GoogleLanguageOption[] = [
+  // Indian languages
+  { code: 'en', name: 'English', native_name: 'English', region: 'India' },
+  { code: 'mr', name: 'Marathi', native_name: 'मराठी', region: 'India' },
+  { code: 'hi', name: 'Hindi', native_name: 'हिंदी', region: 'India' },
+  { code: 'gu', name: 'Gujarati', native_name: 'ગુજરાતી', region: 'India' },
+  { code: 'ta', name: 'Tamil', native_name: 'தமிழ்', region: 'India' },
+  { code: 'te', name: 'Telugu', native_name: 'తెలుగు', region: 'India' },
+  { code: 'kn', name: 'Kannada', native_name: 'ಕನ್ನಡ', region: 'India' },
+  { code: 'ml', name: 'Malayalam', native_name: 'മലയാളം', region: 'India' },
+  { code: 'bn', name: 'Bengali', native_name: 'বাংলা', region: 'India' },
+  { code: 'pa', name: 'Punjabi', native_name: 'ਪੰਜਾਬੀ', region: 'India' },
+  { code: 'ur', name: 'Urdu', native_name: 'اردو', region: 'India' },
+  { code: 'or', name: 'Odia', native_name: 'ଓଡ଼ିଆ', region: 'India' },
+  { code: 'as', name: 'Assamese', native_name: 'অসমীয়া', region: 'India' },
+  { code: 'gom', name: 'Konkani', native_name: 'कोंकणी', region: 'India' },
+  { code: 'sd', name: 'Sindhi', native_name: 'سنڌي', region: 'India' },
+  { code: 'sa', name: 'Sanskrit', native_name: 'संस्कृतम्', region: 'India' },
+  { code: 'ne', name: 'Nepali', native_name: 'नेपाली', region: 'India' },
+  { code: 'mai', name: 'Maithili', native_name: 'मैथिली', region: 'India' },
+  { code: 'doi', name: 'Dogri', native_name: 'डोगरी', region: 'India' },
+  { code: 'bho', name: 'Bhojpuri', native_name: 'भोजपुरी', region: 'India' },
+  { code: 'mni-Mtei', name: 'Meiteilon (Manipuri)', native_name: 'ꯃꯩꯇꯩꯂꯣꯟ', region: 'India' },
+  // Global languages
+  { code: 'ar', name: 'Arabic', native_name: 'العربية', region: 'Global' },
+  { code: 'zh-CN', name: 'Chinese (Simplified)', native_name: '简体中文', region: 'Global' },
+  { code: 'zh-TW', name: 'Chinese (Traditional)', native_name: '繁體中文', region: 'Global' },
+  { code: 'fr', name: 'French', native_name: 'Français', region: 'Global' },
+  { code: 'de', name: 'German', native_name: 'Deutsch', region: 'Global' },
+  { code: 'es', name: 'Spanish', native_name: 'Español', region: 'Global' },
+  { code: 'pt', name: 'Portuguese', native_name: 'Português', region: 'Global' },
+  { code: 'ru', name: 'Russian', native_name: 'Русский', region: 'Global' },
+  { code: 'ja', name: 'Japanese', native_name: '日本語', region: 'Global' },
+  { code: 'ko', name: 'Korean', native_name: '한국어', region: 'Global' },
+  { code: 'it', name: 'Italian', native_name: 'Italiano', region: 'Global' },
+  { code: 'nl', name: 'Dutch', native_name: 'Nederlands', region: 'Global' },
+  { code: 'tr', name: 'Turkish', native_name: 'Türkçe', region: 'Global' },
+  { code: 'fa', name: 'Persian', native_name: 'فارسی', region: 'Global' },
+  { code: 'id', name: 'Indonesian', native_name: 'Bahasa Indonesia', region: 'Global' },
+  { code: 'ms', name: 'Malay', native_name: 'Bahasa Melayu', region: 'Global' },
+  { code: 'th', name: 'Thai', native_name: 'ไทย', region: 'Global' },
+  { code: 'vi', name: 'Vietnamese', native_name: 'Tiếng Việt', region: 'Global' },
+  { code: 'pl', name: 'Polish', native_name: 'Polski', region: 'Global' },
+  { code: 'uk', name: 'Ukrainian', native_name: 'Українська', region: 'Global' },
+  { code: 'sw', name: 'Swahili', native_name: 'Kiswahili', region: 'Global' },
+  { code: 'he', name: 'Hebrew', native_name: 'עברית', region: 'Global' },
+  { code: 'sv', name: 'Swedish', native_name: 'Svenska', region: 'Global' },
+];
 
 export function parseQrPayload(input: string): ParsedQr {
   const raw = (input || '').trim();

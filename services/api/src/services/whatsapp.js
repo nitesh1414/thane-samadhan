@@ -126,7 +126,7 @@ async function sendWhatsAppMessage({ phone, templateName, lang = 'en', data = {}
     [
       to,
       templateName || 'FREEFORM',
-      ['en', 'mr', 'hi'].includes(lang) ? lang : 'en',
+      String(lang || 'en').slice(0, 16),
       messageBody,
       status,
       providerId,

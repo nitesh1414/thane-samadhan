@@ -1,8 +1,8 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
-import { I18nProvider } from './contexts/I18nContext';
 import { RealtimeProvider } from './contexts/RealtimeContext';
 import { ToastProvider } from './contexts/ToastContext';
+import { TranslatorProvider } from './contexts/TranslatorContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
@@ -25,6 +25,7 @@ import { AdminOfficersPage } from './pages/admin/AdminOfficersPage';
 import { AdminTankersPage } from './pages/admin/AdminTankersPage';
 import { AdminSetuSchemesPage } from './pages/admin/AdminSetuSchemesPage';
 import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
+import { AdminLanguagesPage } from './pages/admin/AdminLanguagesPage';
 
 import { FieldWorkbenchPage } from './pages/field/FieldWorkbenchPage';
 import { OfficerWorkbenchPage } from './pages/field/OfficerWorkbenchPage';
@@ -43,10 +44,10 @@ function CitizenLayout() {
 
 export default function App() {
   return (
-    <I18nProvider>
-      <ToastProvider>
-        <AuthProvider>
-          <RealtimeProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <RealtimeProvider>
+          <TranslatorProvider>
             <BrowserRouter>
               <Routes>
                 <Route element={<CitizenLayout />}>
@@ -69,6 +70,7 @@ export default function App() {
                   <Route path="officers" element={<AdminOfficersPage />} />
                   <Route path="tankers" element={<AdminTankersPage />} />
                   <Route path="setu-schemes" element={<AdminSetuSchemesPage />} />
+                  <Route path="languages" element={<AdminLanguagesPage />} />
                   <Route path="notifications" element={<AdminNotificationsPage />} />
                 </Route>
 
@@ -78,9 +80,9 @@ export default function App() {
               </Routes>
               <AuthModal />
             </BrowserRouter>
-          </RealtimeProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </I18nProvider>
+          </TranslatorProvider>
+        </RealtimeProvider>
+      </AuthProvider>
+    </ToastProvider>
   );
 }

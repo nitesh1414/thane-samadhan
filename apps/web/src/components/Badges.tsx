@@ -23,11 +23,34 @@ import {
   type ComplaintPriority,
   type ComplaintStatus,
 } from '@ts360/shared';
-import { useI18n } from '../contexts/I18nContext';
 import { formatDurationMs } from '../lib/format';
 
+const STATUS_LABELS: Record<ComplaintStatus, string> = {
+  SUBMITTED: 'Submitted',
+  ASSIGNED: 'Assigned',
+  VERIFIED: 'On-Site Verified',
+  IN_PROGRESS: 'In Progress',
+  RESOLVED: 'Resolved',
+  CLOSED: 'Closed',
+  REOPENED: 'Reopened',
+  REJECTED: 'Rejected',
+};
+
+const PRIORITY_LABELS: Record<ComplaintPriority, string> = {
+  LOW: 'Low',
+  MEDIUM: 'Medium',
+  HIGH: 'High',
+  CRITICAL: 'Critical',
+};
+
+const SLA_LABELS: Record<string, string> = {
+  MET: 'SLA Met',
+  ON_TRACK: 'On Track',
+  AT_RISK: 'At Risk',
+  BREACHED: 'SLA Breached',
+};
+
 export function StatusBadge({ status }: { status: ComplaintStatus }) {
-  const { t } = useI18n();
   const st = STATUS_COLORS[status] || STATUS_COLORS.SUBMITTED;
   return (
     <span
@@ -35,20 +58,19 @@ export function StatusBadge({ status }: { status: ComplaintStatus }) {
       style={{ backgroundColor: st.bg, color: st.text, borderColor: st.border }}
     >
       <span className="h-1.5 w-1.5 rounded-full shrink-0" style={{ backgroundColor: st.dot }} />
-      {t(`status.${status}`)}
+      {STATUS_LABELS[status] || status}
     </span>
   );
 }
 
 export function PriorityBadge({ priority }: { priority: ComplaintPriority }) {
-  const { t } = useI18n();
   const pr = PRIORITY_COLORS[priority] || PRIORITY_COLORS.MEDIUM;
   return (
     <span
       className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap"
       style={{ backgroundColor: pr.bg, color: pr.text }}
     >
-      {t(`priority.${priority}`)}
+      {PRIORITY_LABELS[priority] || priority}
     </span>
   );
 }
@@ -64,7 +86,6 @@ export function SlaBadge({
   slaHours: number;
   showTime?: boolean;
 }) {
-  const { t } = useI18n();
   const info = computeSlaState(slaDueAt, status, slaHours);
   const styles =
     info.label === 'MET'
@@ -77,7 +98,7 @@ export function SlaBadge({
   return (
     <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap ${styles}`}>
       {info.label === 'BREACHED' && <AlertTriangle className="w-3 h-3" />}
-      <span>{t(`sla.${info.label}`)}</span>
+      <span>{SLA_LABELS[info.label] || info.label}</span>
       {showTime && info.label !== 'MET' && (
         <span className="opacity-80">
           · {info.remainingMs < 0 ? `+${formatDurationMs(info.remainingMs)}` : `${formatDurationMs(info.remainingMs)} left`}

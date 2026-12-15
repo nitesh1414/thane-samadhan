@@ -10,9 +10,9 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { localized, THANE_CENTER, type Category, type Complaint, type Ward } from '@ts360/shared';
+import { THANE_CENTER, type Category, type Complaint, type Ward } from '@ts360/shared';
 import { useAuth } from '../../contexts/AuthContext';
-import { useI18n } from '../../contexts/I18nContext';
+import { useTranslator } from '../../contexts/TranslatorContext';
 import { useToast } from '../../contexts/ToastContext';
 import { api } from '../../lib/api';
 import { CategoryIcon } from '../../components/Badges';
@@ -29,7 +29,7 @@ interface TriageResult {
 }
 
 export function ReportPage() {
-  const { t, lang } = useI18n();
+  const { activeLang } = useTranslator();
   const { user } = useAuth();
   const { toast } = useToast();
   const [params] = useSearchParams();
@@ -185,7 +185,7 @@ export function ReportPage() {
       fd.append('citizen_phone', citizenPhone);
       fd.append('channel', qrAssetCode ? 'QR' : 'WEB');
       if (qrAssetCode) fd.append('qr_asset_code', qrAssetCode);
-      fd.append('language', lang);
+      fd.append('language', activeLang);
       files.forEach((f) => fd.append('photos', f));
 
       const res = await api<{ complaint: Complaint }>('/complaints', { method: 'POST', body: fd });
@@ -204,7 +204,7 @@ export function ReportPage() {
         <div className="card overflow-hidden">
           <div className="bg-emerald-700 text-white px-6 py-6 text-center">
             <CheckCircle2 className="w-12 h-12 mx-auto mb-2 text-emerald-200" />
-            <h1 className="text-2xl font-extrabold">{t('report.successTitle')}</h1>
+            <h1 className="text-2xl font-extrabold">Complaint Registered Successfully</h1>
             <p className="text-xs text-emerald-100 mt-1">
               Auto-routed via GIS & WhatsApp confirmation queued to +91 {receipt.citizen_phone}
             </p>
@@ -269,12 +269,12 @@ export function ReportPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-civic-900 tracking-tight">{t('report.title')}</h1>
-          <p className="text-sm text-slate-600 mt-1">{t('report.subtitle')}</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-civic-900 tracking-tight">Report a Civic Issue</h1>
+          <p className="text-sm text-slate-600 mt-1">Pin location or scan a municipal QR asset. Our GIS engine auto-assigns the responsible Thane ward and field staff.</p>
         </div>
         <button type="button" onClick={() => setQrOpen(true)} className="btn-secondary !text-xs self-start">
           <QrCode className="w-4 h-4 text-civic-800" />
-          {t('report.scanQrBtn')}
+          Scan QR to Auto-Fill
         </button>
       </div>
 
@@ -294,7 +294,7 @@ export function ReportPage() {
         {/* Left Column: Issue Details */}
         <div className="lg:col-span-7 space-y-5">
           <div className="card p-5 space-y-4">
-            <label className="label-field">{t('report.category')}</label>
+            <label className="label-field">Issue Category</label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {categories.map((cat) => {
                 const active = categoryCode === cat.code;
@@ -316,7 +316,7 @@ export function ReportPage() {
                       <CategoryIcon icon={cat.icon} className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-900 truncate">{localized(cat as any, 'name', lang)}</div>
+                      <div className="text-xs font-bold text-slate-900 truncate">{cat.name_en}</div>
                       <div className="text-[10px] text-slate-500">SLA {cat.sla_hours}h</div>
                     </div>
                   </button>
@@ -327,7 +327,7 @@ export function ReportPage() {
 
           <div className="card p-5 space-y-4">
             <div>
-              <label className="label-field">{t('report.issueTitle')} *</label>
+              <label className="label-field">Issue Title *</label>
               <input
                 type="text"
                 required
@@ -341,7 +341,7 @@ export function ReportPage() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="label-field !mb-0">{t('report.description')} *</label>
+                <label className="label-field !mb-0">Detailed Description *</label>
                 <button
                   type="button"
                   disabled={triaging}
@@ -349,7 +349,7 @@ export function ReportPage() {
                   className="inline-flex items-center gap-1 rounded-md bg-civic-50 border border-civic-200 px-2.5 py-1 text-[11px] font-bold text-civic-800 hover:bg-civic-100"
                 >
                   <Sparkles className="w-3 h-3 text-saffron-600" />
-                  {triaging ? 'Analyzing...' : t('report.aiTriage')}
+                  {triaging ? 'Analyzing...' : 'Smart AI Triage & Duplicate Check'}
                 </button>
               </div>
               <textarea
@@ -387,7 +387,7 @@ export function ReportPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="label-field">{t('report.priority')}</label>
+                <label className="label-field">Priority</label>
                 <select value={priority} onChange={(e) => setPriority(e.target.value as any)} className="input-field">
                   <option value="LOW">Low</option>
                   <option value="MEDIUM">Medium</option>
@@ -396,7 +396,7 @@ export function ReportPage() {
                 </select>
               </div>
               <div>
-                <label className="label-field">{t('report.landmark')}</label>
+                <label className="label-field">Nearby Landmark (Optional)</label>
                 <input
                   type="text"
                   value={landmark}
@@ -408,7 +408,7 @@ export function ReportPage() {
             </div>
 
             <div>
-              <label className="label-field">{t('report.photos')}</label>
+              <label className="label-field">Photo Evidence (Up to 4 images)</label>
               <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 cursor-pointer hover:border-civic-500 hover:bg-civic-50/30 transition">
                 <Upload className="w-6 h-6 text-civic-700 mb-1.5" />
                 <span className="text-xs font-semibold text-slate-700">Click to attach JPEG, PNG, or WebP photos</span>
@@ -439,10 +439,10 @@ export function ReportPage() {
         <div className="lg:col-span-5 space-y-5">
           <div className="card p-5 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <label className="label-field !mb-0">{t('report.location')} *</label>
+              <label className="label-field !mb-0">Location & Auto-Ward Mapping *</label>
               <button type="button" onClick={handleUseGps} className="inline-flex items-center gap-1 rounded-md bg-saffron-50 border border-saffron-200 px-2.5 py-1 text-[11px] font-bold text-saffron-700 hover:bg-saffron-100">
                 <LocateFixed className="w-3.5 h-3.5" />
-                {t('report.useGps')}
+                Use My GPS
               </button>
             </div>
 
@@ -460,9 +460,9 @@ export function ReportPage() {
             <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs">
               <div className="flex items-center gap-1.5 min-w-0">
                 <MapPin className="w-4 h-4 text-saffron-600 shrink-0" />
-                <span className="text-slate-500">{t('report.wardDetected')}:</span>
+                <span className="text-slate-500">Detected Ward:</span>
                 <strong className="text-civic-900 truncate">
-                  {detectedWard ? localized(detectedWard as any, 'name', lang) : 'Locating...'}
+                  {detectedWard ? detectedWard.name_en : 'Locating...'}
                 </strong>
               </div>
               <span className="font-mono text-[10px] text-slate-500 shrink-0 tabular-nums">
@@ -471,7 +471,7 @@ export function ReportPage() {
             </div>
 
             <div>
-              <label className="label-field">{t('report.address')} *</label>
+              <label className="label-field">Street Address / Locality *</label>
               <input
                 type="text"
                 required
@@ -485,9 +485,9 @@ export function ReportPage() {
           </div>
 
           <div className="card p-5 space-y-4">
-            <h2 className="label-field !mb-0">{t('report.contact')}</h2>
+            <h2 className="label-field !mb-0">Citizen Contact Details</h2>
             <div>
-              <label className="text-xs font-semibold text-slate-600">{t('report.name')} *</label>
+              <label className="text-xs font-semibold text-slate-600">Full Name *</label>
               <input
                 type="text"
                 required
@@ -499,7 +499,7 @@ export function ReportPage() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-600">{t('report.phone')} *</label>
+              <label className="text-xs font-semibold text-slate-600">Mobile Number (for OTP/WhatsApp alerts) *</label>
               <input
                 type="tel"
                 required
@@ -511,7 +511,7 @@ export function ReportPage() {
               />
             </div>
             <button type="submit" disabled={submitting} className="btn-accent w-full !py-3 !text-sm">
-              {submitting ? t('report.submitting') : t('report.submit')}
+              {submitting ? 'Submitting Complaint...' : 'Submit Complaint'}
             </button>
             <p className="text-[11px] text-slate-500 text-center">
               Your complaint is automatically routed to the responsible Prabhaag Samiti with instant WhatsApp receipt.

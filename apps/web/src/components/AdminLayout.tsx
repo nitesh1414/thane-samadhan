@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Droplets,
   FileCheck2,
+  Languages,
   LayoutDashboard,
   Lock,
   LogIn,
@@ -19,14 +20,12 @@ import {
 } from 'lucide-react';
 import { ADMIN_ROLES } from '@ts360/shared';
 import { useAuth } from '../contexts/AuthContext';
-import { useI18n } from '../contexts/I18nContext';
 import { useRealtime } from '../contexts/RealtimeContext';
 import { Emblem } from './Emblem';
-import { LanguageSwitcher } from './LanguageSwitcher';
+import { GoogleTranslateSwitcher } from './GoogleTranslateSwitcher';
 
 export function AdminLayout() {
   const { user, openAuthModal } = useAuth();
-  const { t } = useI18n();
   const { connected } = useRealtime();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -69,14 +68,15 @@ export function AdminLayout() {
   }
 
   const links = [
-    { to: '/admin', label: t('admin.overview'), icon: LayoutDashboard, end: true },
-    { to: '/admin/complaints', label: t('admin.complaints'), icon: ClipboardList },
-    { to: '/admin/gis', label: t('admin.gis'), icon: Map },
-    { to: '/admin/sla', label: t('admin.sla'), icon: AlertTriangle },
-    { to: '/admin/officers', label: t('admin.officers'), icon: Users },
-    { to: '/admin/tankers', label: t('admin.tankers'), icon: Droplets },
-    { to: '/admin/setu-schemes', label: t('admin.setuSchemes'), icon: FileCheck2 },
-    { to: '/admin/notifications', label: t('admin.notifications'), icon: Bell },
+    { to: '/admin', label: 'Command Overview', icon: LayoutDashboard, end: true },
+    { to: '/admin/complaints', label: 'Complaints', icon: ClipboardList },
+    { to: '/admin/gis', label: 'GIS Command Map', icon: Map },
+    { to: '/admin/sla', label: 'SLA & Escalations', icon: AlertTriangle },
+    { to: '/admin/officers', label: 'Officers & Routing', icon: Users },
+    { to: '/admin/tankers', label: 'Water Tankers', icon: Droplets },
+    { to: '/admin/setu-schemes', label: 'Setu & Schemes', icon: FileCheck2 },
+    { to: '/admin/languages', label: 'Languages', icon: Languages },
+    { to: '/admin/notifications', label: 'Logs, QR & System', icon: Bell },
   ];
 
   const SidebarBody = () => (
@@ -167,12 +167,12 @@ export function AdminLayout() {
               }`}
             >
               {connected ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
-              {connected ? t('admin.live') : 'Reconnecting'}
+              {connected ? 'Live Sync' : 'Reconnecting'}
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <LanguageSwitcher compact />
+            <GoogleTranslateSwitcher compact />
             <div className="text-right leading-tight hidden sm:block">
               <div className="text-xs font-bold text-slate-900">{user.full_name}</div>
               <div className="text-[10px] font-semibold text-civic-700">{user.designation || user.role}</div>

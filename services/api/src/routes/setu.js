@@ -92,7 +92,7 @@ router.post('/appointments', optionalAuth, async (req, res) => {
       applicant_phone: z.string().min(10).max(20),
       appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       time_slot: z.string().min(5).max(32),
-      language: z.enum(['en', 'mr', 'hi']).optional(),
+      language: z.string().trim().min(2).max(16).optional(),
     })
     .safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Invalid appointment booking details.' });

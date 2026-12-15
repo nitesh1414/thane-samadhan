@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const db = require('../db');
 const cache = require('../cache');
 const ws = require('../realtime/ws');
@@ -122,6 +123,81 @@ router.get('/audit-logs', requireAuth, requireRole('ADMIN', 'COMMISSIONER'), asy
      ORDER BY a.created_at DESC LIMIT 120`
   );
   res.json({ logs: rows });
+});
+
+function normalizeLangCode(raw) {
+  const parts = String(raw || '').trim().split('-');
+  if (!parts[0]) return '';
+  if (parts.length === 1) return parts[0].toLowerCase();
+  const primary = parts[0].toLowerCase();
+  const sub = parts[1].length === 2 ? parts[1].toUpperCase() : parts[1][0].toUpperCase() + parts[1].slice(1).toLowerCase();
+  return `${primary}-${sub}`;
+}
+
+async function listTranslatorLanguages() {
+  return db.query(
+    'SELECT code, name, native_name, is_default, sort_order, created_at FROM translator_languages ORDER BY is_default DESC, sort_order ASC, name ASC'
+  );
+}
+
+router.get('/languages', requireAuth, requireRole(...ADMIN_ROLES), async (_req, res) => {
+  const languages = await listTranslatorLanguages();
+  res.json({ languages });
+});
+
+router.post('/languages', requireAuth, requireRole('ADMIN', 'COMMISSIONER'), async (req, res) => {
+  const parsed = z
+    .object({
+      code: z.string().trim().regex(/^[a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?$/, 'Enter a valid Google Translate language code (e.g. gu, ta, zh-CN).'),
+      name: z.string().trim().min(2).max(80),
+      native_name: z.string().trim().min(1).max(80).optional(),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid language fields.' });
+  }
+
+  const code = normalizeLangCode(parsed.data.code);
+  const name = parsed.data.name;
+  const nativeName = parsed.data.native_name || name;
+
+  const existing = await db.queryOne('SELECT code FROM translator_languages WHERE LOWER(code) = LOWER(?)', [code]);
+  if (existing) {
+    return res.status(409).json({ error: `Language "${code}" is already enabled.` });
+  }
+
+  const maxRow = await db.queryOne('SELECT COALESCE(MAX(sort_order), 0) AS mx FROM translator_languages');
+  const nextOrder = Number(maxRow?.mx || 0) + 1;
+
+  await db.execute(
+    `INSERT INTO translator_languages (code, name, native_name, is_default, sort_order, created_at)
+     VALUES (?, ?, ?, 0, ?, ?)`,
+    [code, name, nativeName, nextOrder, db.nowSql()]
+  );
+  await cache.del('public:languages');
+  const languages = await listTranslatorLanguages();
+  const added = languages.find((l) => l.code === code);
+  await writeAudit(req, 'ADD_LANGUAGE', 'TRANSLATOR_LANGUAGE', code, { name, native_name: nativeName });
+  ws.broadcast('LANGUAGES_UPDATED', { languages }, ['global', 'admin']);
+  res.status(201).json({ language: added, languages });
+});
+
+router.delete('/languages/:code', requireAuth, requireRole('ADMIN', 'COMMISSIONER'), async (req, res) => {
+  const code = String(req.params.code || '').trim();
+  const row = await db.queryOne('SELECT * FROM translator_languages WHERE LOWER(code) = LOWER(?)', [code]);
+  if (!row) {
+    return res.status(404).json({ error: `Language "${code}" not found.` });
+  }
+  if (Boolean(row.is_default)) {
+    return res.status(400).json({ error: 'The default source language (English) cannot be deleted.' });
+  }
+
+  await db.execute('DELETE FROM translator_languages WHERE code = ?', [row.code]);
+  await cache.del('public:languages');
+  const languages = await listTranslatorLanguages();
+  await writeAudit(req, 'DELETE_LANGUAGE', 'TRANSLATOR_LANGUAGE', row.code, { name: row.name });
+  ws.broadcast('LANGUAGES_UPDATED', { languages }, ['global', 'admin']);
+  res.json({ ok: true, deleted: row.code, languages });
 });
 
 module.exports = router;
