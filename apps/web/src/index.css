@@ -1,5 +1,3 @@
-@import 'leaflet/dist/leaflet.css';
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -46,31 +44,11 @@
   }
 }
 
-/* Leaflet map civic canvas styling (clean even while tiles load or if offline) */
-.leaflet-container {
-  background: #e8eef4;
-  font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
-  z-index: 1;
-}
-
-.leaflet-popup-content-wrapper {
+/* Google Maps InfoWindow civic styling */
+.gm-style .gm-style-iw-c {
   border-radius: 10px;
-  box-shadow: 0 10px 25px -5px rgba(15, 45, 82, 0.18);
-  padding: 2px;
-}
-
-.ward-tooltip {
-  background: rgba(15, 45, 82, 0.9);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-.ward-tooltip::before {
-  display: none;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  box-shadow: 0 10px 25px -5px rgba(15, 45, 82, 0.2);
 }
 
 /* Custom sleek scrollbar */

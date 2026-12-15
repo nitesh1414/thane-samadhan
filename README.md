@@ -8,7 +8,7 @@ A complete, production-structured civic platform spanning a **Citizen Web Portal
 
 ## Key Capabilities
 
-- **Citizen Portal (`/`)**: Report civic issues (potholes, waterlogging, sanitation, traffic, drainage, streetlights, water supply, tree fall, illegal dumping) with multi-photo uploads, interactive Leaflet GPS pinning, automatic ward detection across Thane's **9 Prabhaag Samitis**, live ticket tracking with SLA countdown & before/after slider, citizen feedback & reopen.
+- **Citizen Portal (`/`)**: Report civic issues (potholes, waterlogging, sanitation, traffic, drainage, streetlights, water supply, tree fall, illegal dumping) with multi-photo uploads, interactive Google Maps GPS pinning, automatic ward detection across Thane's **9 Prabhaag Samitis**, live ticket tracking with SLA countdown & before/after slider, citizen feedback & reopen.
 - **QR-Based Reporting & Verification (`/qr`)**: Camera & manual QR scanner (`TS360:ASSET:*`, `TS360:COMPLAINT:*`, `TS360:TANKER:*`, `TS360:SETU:*`), printable municipal QR sticker directory, and SVG/PNG QR generator.
 - **WhatsApp Cloud API Integration (`/whatsapp`)**: Meta Graph API v21 webhook (`GET`/`POST /api/v1/whatsapp/webhook` with HMAC-SHA256 verification), bilingual/trilingual conversational bot (`HI`, `REPORT`, `STATUS`, `TANKER`, `मराठी`, `हिंदी`), automated status-change notifications, and an interactive in-app simulator.
 - **Water Tanker Tracking & OTP Verification (`/tankers`)**: Live GPS fleet map, tanker request booking, admin dispatch, and 4-digit OTP delivery verification.
@@ -25,7 +25,7 @@ A complete, production-structured civic platform spanning a **Citizen Web Portal
 
 | Layer | Technology |
 |---|---|
-| Web Portal & Admin | React 19, TypeScript, Vite, Tailwind CSS, Leaflet, Recharts, `jsqr`, `qrcode` |
+| Web Portal & Admin | React 19, TypeScript, Vite, Tailwind CSS, Google Maps (`@googlemaps/js-api-loader`), Recharts, `jsqr`, `qrcode` |
 | Mobile Apps (Android & iOS) | React Native `0.88`, **Expo 58** (`expo ~58.1.3`), Expo Router, `expo-sqlite`, `expo-camera`, `expo-location`, `expo-notifications`, `expo-secure-store`, `expo-network`, `react-native-maps` |
 | Core API & Real-Time | Node.js 22, Express, `ws` (WebSockets), JWT, Multer, Helmet |
 | GIS & Triage Intelligence | Python 3.11, FastAPI, Uvicorn |
@@ -76,6 +76,9 @@ docker compose up --build
 
 ### Option B: Local Development (Zero External DB Setup)
 ```bash
+# 0. Copy env template and set VITE_GOOGLE_MAPS_API_KEY (enable Maps JavaScript API)
+cp .env.example .env
+
 # 1. Install JS workspace dependencies
 npm install
 
