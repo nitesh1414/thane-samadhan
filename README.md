@@ -4,7 +4,10 @@
 
 A complete, production-structured civic platform spanning a **Citizen Web Portal**, **Admin Command Center**, **Field/Officer Web Workbenches**, **three dedicated React Native (Expo 58) Android & iOS mobile apps**, a **Node.js (Express + WebSocket) API**, and a **Python (FastAPI) GIS & Triage Intelligence microservice** — with **Google Translator** live page translation (defaulting to **English, Marathi, and Hindi**, with an Admin UI to add or delete languages).
 
-> **Presentation & User Manual (PDF):** See [`docs/Thane-Samadhan-360-Presentation-and-User-Manual.pdf`](docs/Thane-Samadhan-360-Presentation-and-User-Manual.pdf) (24-page widescreen guide with live screenshots, system architecture, data flow diagrams, and role-by-role user manuals) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+> **Documentation & Decks:**
+> - **Project Proposal Presentation (PPTX):** [`docs/Thane-Samadhan-360-Project-Proposal.pptx`](docs/Thane-Samadhan-360-Project-Proposal.pptx) (20-slide 16:9 editable PowerPoint pitch deck with live screenshots, roadmap, and speaker notes)
+> - **Explanatory Guide & User Manual (PDF):** [`docs/Thane-Samadhan-360-Presentation-and-User-Manual.pdf`](docs/Thane-Samadhan-360-Presentation-and-User-Manual.pdf) (24-page widescreen guide with live screenshots, architecture, data flow diagrams, and role-by-role user manuals)
+> - **Architecture Notes:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ---
 
