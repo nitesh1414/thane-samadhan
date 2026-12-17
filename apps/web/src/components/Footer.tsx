@@ -40,7 +40,7 @@ export function Footer() {
             <li><Link to="/officer" className="hover:text-white transition">Ward Officer Console</Link></li>
             <li><Link to="/field" className="hover:text-white transition">Field Staff Workbench (Offline)</Link></li>
             <li><Link to="/whatsapp" className="hover:text-white transition">WhatsApp Samadhan Bot</Link></li>
-            <li className="text-slate-400 pt-1">Mobile Apps: Android & iOS (Expo 58)</li>
+            <li className="text-slate-400 pt-1">Mobile Apps: Android & iOS</li>
           </ul>
         </div>
 

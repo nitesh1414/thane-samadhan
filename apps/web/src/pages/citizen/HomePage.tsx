@@ -232,7 +232,7 @@ export function HomePage() {
           <h2 className="text-xl font-extrabold text-civic-900 mb-6">How Samadhan 360 Works</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { title: '1. Report Anywhere', desc: 'Web portal, Expo mobile app, street QR sticker, or WhatsApp in your preferred language.' },
+              { title: '1. Report Anywhere', desc: 'Web portal, mobile app, street QR sticker, or WhatsApp in your preferred language.' },
               { title: '2. GIS Auto-Routing', desc: 'FastAPI GIS maps your GPS to the exact Prabhaag Samiti and assigns field staff.' },
               { title: '3. Verified Field Action', desc: 'Staff verify on-site with GPS geofence, QR scan, and before/after photo evidence.' },
               { title: '4. SLA & Citizen Feedback', desc: 'Auto-escalation prevents delays. Rate resolution and reopen if unsatisfactory.' },
@@ -255,13 +255,13 @@ export function HomePage() {
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
               <Smartphone className="w-4 h-4" />
-              Dedicated Android & iOS Apps (React Native · Expo 58)
+              Dedicated Android & iOS Apps
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold">
               Citizen, Field Staff & Officer Apps with SQLite Offline Sync
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Three purpose-built Expo 58 mobile apps with camera QR scanning, GPS geofence verification, before/after
+              Three purpose-built mobile apps with camera QR scanning, GPS geofence verification, before/after
               evidence capture, push notifications, and offline SQLite replay. You can also test the responsive Field
               Staff and Officer consoles directly in this browser.
             </p>

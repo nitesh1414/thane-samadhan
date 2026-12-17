@@ -43,7 +43,7 @@ export function AdminNotificationsPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold text-civic-900 tracking-tight">Notifications, QR Registry & System Health</h1>
-        <p className="text-xs sm:text-sm text-slate-500">WhatsApp Cloud API & Expo Push dispatch logs, printable QR stickers, and runtime infrastructure status.</p>
+        <p className="text-xs sm:text-sm text-slate-500">WhatsApp Cloud API & Push Notification dispatch logs, printable QR stickers, and runtime infrastructure status.</p>
       </div>
 
       <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 text-xs font-semibold">

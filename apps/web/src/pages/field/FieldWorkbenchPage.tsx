@@ -156,7 +156,7 @@ export function FieldWorkbenchPage() {
 
   const uploadEvidence = async (c: Complaint, stage: 'BEFORE' | 'AFTER', file: File) => {
     if (offlineSim) {
-      toast('Go online to upload photo attachments (Expo 58 mobile app queues local SQLite files automatically).', 'info');
+      toast('Go online to upload photo attachments (the mobile app queues local SQLite files automatically).', 'info');
       return;
     }
     const fd = new FormData();
@@ -383,7 +383,7 @@ export function FieldWorkbenchPage() {
               </button>
             </div>
             <p className="text-xs text-slate-500">
-              Toggle <strong>Offline</strong> above, perform GPS verifications or status updates, then toggle back <strong>Online</strong> and click <strong>Replay Batch Sync</strong> to send idempotent mutations to <code className="bg-slate-100 px-1 rounded">POST /api/v1/sync/batch</code>. The native Expo 58 apps persist this queue in <code className="bg-slate-100 px-1 rounded">expo-sqlite</code>.
+              Toggle <strong>Offline</strong> above, perform GPS verifications or status updates, then toggle back <strong>Online</strong> and click <strong>Replay Batch Sync</strong> to send idempotent mutations to <code className="bg-slate-100 px-1 rounded">POST /api/v1/sync/batch</code>. The native mobile apps persist this queue locally in SQLite.
             </p>
             <div className="divide-y divide-slate-100 text-xs">
               {queue.map((q) => (
