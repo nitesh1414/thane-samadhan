@@ -215,7 +215,9 @@ export function ComplaintDrawer({
               <p className="text-xs text-slate-500 flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-saffron-600" />
                 {complaint.address}{complaint.landmark ? ` · ${complaint.landmark}` : ''}
-                <span className="font-mono text-[10px] ml-1">({complaint.lat.toFixed(4)}, {complaint.lng.toFixed(4)})</span>
+                {complaint.lat != null && complaint.lng != null && Number.isFinite(Number(complaint.lat)) && Number.isFinite(Number(complaint.lng)) && (
+                  <span className="font-mono text-[10px] ml-1">({Number(complaint.lat).toFixed(4)}, {Number(complaint.lng).toFixed(4)})</span>
+                )}
               </p>
               {complaint.ai_triage_summary && (
                 <div className="inline-flex items-center gap-1.5 rounded-md bg-civic-50 border border-civic-200 px-2.5 py-1 text-[11px] font-medium text-civic-800">

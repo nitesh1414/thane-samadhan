@@ -41,6 +41,7 @@ async function initMySql() {
     waitForConnections: true,
     connectionLimit: config.MYSQL_POOL_SIZE,
     charset: 'utf8mb4',
+    decimalNumbers: true,
     multipleStatements: true,
     connectTimeout: 2500,
     ...(config.MYSQL_SSL ? { ssl: { rejectUnauthorized: true } } : {}),
