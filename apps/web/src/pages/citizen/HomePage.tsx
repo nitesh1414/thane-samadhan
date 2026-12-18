@@ -37,8 +37,8 @@ export function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
-    api<PublicStats>('/public/stats').then(setStats).catch(() => {});
-    api<{ categories: Category[] }>('/public/categories').then((r) => setCategories(r.categories)).catch(() => {});
+    api<PublicStats>('/public/stats').then((r) => r && typeof r === 'object' && setStats(r)).catch(() => {});
+    api<{ categories: Category[] }>('/public/categories').then((r) => Array.isArray(r?.categories) && setCategories(r.categories)).catch(() => {});
   }, []);
 
   const handleTrack = (e: React.FormEvent) => {

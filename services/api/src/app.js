@@ -45,7 +45,7 @@ function createApp() {
 
   app.use(
     cors({
-      origin: config.CORS_ORIGIN === '*' ? true : config.CORS_ORIGIN.split(',').map((s) => s.trim()),
+      origin: config.CORS_ORIGIN === '*' ? true : config.CORS_ORIGIN.split(',').map((s) => s.trim().replace(/\/+$/, '')),
       credentials: true,
     })
   );

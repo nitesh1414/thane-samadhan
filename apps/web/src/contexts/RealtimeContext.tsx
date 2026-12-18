@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { getWsUrl } from '../lib/api';
 
 export interface RealtimeEvent {
   type: string;
@@ -30,8 +31,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
 
     const connect = () => {
       if (closed) return;
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = `${proto}//${window.location.host}/ws`;
+      const url = getWsUrl();
       try {
         ws = new WebSocket(url);
         ws.onopen = () => {

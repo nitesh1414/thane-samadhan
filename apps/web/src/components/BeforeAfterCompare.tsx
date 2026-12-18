@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ComplaintPhoto } from '@ts360/shared';
 import { formatDateTime } from '../lib/format';
+import { assetUrl } from '../lib/api';
 
 export function BeforeAfterCompare({ photos }: { photos: ComplaintPhoto[] }) {
   const [pos, setPos] = useState(50);
@@ -19,9 +20,9 @@ export function BeforeAfterCompare({ photos }: { photos: ComplaintPhoto[] }) {
     <div className="space-y-3">
       {before && after && (
         <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 aspect-[16/10] select-none">
-          <img src={after.file_url} alt="After repair" className="absolute inset-0 w-full h-full object-cover" />
+          <img src={assetUrl(after.file_url)} alt="After repair" className="absolute inset-0 w-full h-full object-cover" />
           <img
-            src={before.file_url}
+            src={assetUrl(before.file_url)}
             alt="Before repair"
             className="absolute inset-0 w-full h-full object-cover"
             style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
@@ -53,13 +54,13 @@ export function BeforeAfterCompare({ photos }: { photos: ComplaintPhoto[] }) {
         {photos.map((p) => (
           <a
             key={p.id}
-            href={p.file_url}
+            href={assetUrl(p.file_url)}
             target="_blank"
             rel="noreferrer"
             className="group rounded-lg overflow-hidden border border-slate-200 bg-white block"
           >
             <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
-              <img src={p.file_url} alt={p.caption || p.stage} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <img src={assetUrl(p.file_url)} alt={p.caption || p.stage} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span
                 className={`absolute top-1.5 left-1.5 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase text-white ${
                   p.stage === 'AFTER' ? 'bg-emerald-600' : p.stage === 'BEFORE' ? 'bg-amber-600' : 'bg-civic-800'
