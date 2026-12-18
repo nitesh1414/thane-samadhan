@@ -1,0 +1,30 @@
+{
+  "name": "@ts360/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "seed": "node src/db/seed-cli.js",
+    "test": "node --test test/api.test.js"
+  },
+  "dependencies": {
+    "bullmq": "^5.53.0",
+    "compression": "^1.8.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "ioredis": "^5.6.1",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.14.1",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.2",
+    "zod": "^3.25.0"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Thane Samadhan 360",
+    "slug": "thane-samadhan-citizen",
+    "scheme": "ts360citizen",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F4F6F9",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.gov.thanecity.samadhan360.citizen",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Capture civic issue photos and scan TMC street QR stickers.",
+        "NSLocationWhenInUseUsageDescription": "Tag your civic complaint with exact GPS coordinates for automatic ward routing."
+      }
+    },
+    "android": {
+      "package": "in.gov.thanecity.samadhan360.citizen",
+      "permissions": ["CAMERA", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      ["expo-camera", { "cameraPermission": "Allow Thane Samadhan 360 to scan QR codes and capture issue photos." }],
+      ["expo-location", { "locationWhenInUsePermission": "Allow Thane Samadhan 360 to attach GPS location to your complaint." }],
+      ["expo-notifications", { "color": "#0F2D52" }]
+    ],
+    "extra": {
+      "apiUrl": "http://10.0.2.2:4000",
+      "region": "ap-south-1"
+    }
+  }
+}

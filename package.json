@@ -1,0 +1,27 @@
+{
+  "name": "thane-samadhan-360",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thane Samadhan 360 — Comprehensive Civic Governance Platform for Thane Municipal Corporation",
+  "scripts": {
+    "dev:api": "npm --workspace=@ts360/api run dev",
+    "dev:web": "npm --workspace=@ts360/web run dev",
+    "dev:intelligence": "services/intelligence/.venv/bin/uvicorn app.main:app --app-dir services/intelligence --host 0.0.0.0 --port 8001 --reload",
+    "dev:mobile-citizen": "npm --prefix apps/mobile-citizen run start",
+    "dev:mobile-field": "npm --prefix apps/mobile-field run start",
+    "dev:mobile-officer": "npm --prefix apps/mobile-officer run start",
+    "seed": "npm --workspace=@ts360/api run seed",
+    "build:shared": "npm --workspace=@ts360/shared run build",
+    "build:web": "npm --workspace=@ts360/web run build",
+    "test:api": "npm --workspace=@ts360/api run test",
+    "typecheck:web": "npm --workspace=@ts360/web run typecheck",
+    "typecheck:shared": "npm --workspace=@ts360/shared run typecheck",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down"
+  },
+  "workspaces": [
+    "packages/shared",
+    "services/api",
+    "apps/web"
+  ]
+}

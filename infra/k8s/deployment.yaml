@@ -1,0 +1,158 @@
+# Thane Samadhan 360 — Kubernetes Manifests (India Region: ap-south-1 / MeitY MeghRaj GI Cloud)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: thane-samadhan
+  labels:
+    region: ap-south-1
+    data-residency: india
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ts360-config
+  namespace: thane-samadhan
+data:
+  NODE_ENV: "production"
+  TZ: "Asia/Kolkata"
+  CLOUD_REGION: "ap-south-1"
+  DB_CLIENT: "mysql"
+  INTELLIGENCE_URL: "http://ts360-intelligence:8001"
+  DEMO_OTP_MODE: "false"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ts360-api
+  namespace: thane-samadhan
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ts360-api
+  template:
+    metadata:
+      labels:
+        app: ts360-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/thanecity/ts360-api:latest
+          ports:
+            - containerPort: 4000
+          envFrom:
+            - configMapRef: { name: ts360-config }
+            - secretRef: { name: ts360-secrets }
+          readinessProbe:
+            httpGet: { path: /api/v1/health, port: 4000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits: { cpu: "1000m", memory: "1Gi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ts360-api
+  namespace: thane-samadhan
+spec:
+  selector: { app: ts360-api }
+  ports:
+    - port: 4000
+      targetPort: 4000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ts360-intelligence
+  namespace: thane-samadhan
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ts360-intelligence
+  template:
+    metadata:
+      labels:
+        app: ts360-intelligence
+    spec:
+      containers:
+        - name: intelligence
+          image: ghcr.io/thanecity/ts360-intelligence:latest
+          ports:
+            - containerPort: 8001
+          envFrom:
+            - configMapRef: { name: ts360-config }
+            - secretRef: { name: ts360-secrets }
+          readinessProbe:
+            httpGet: { path: /health, port: 8001 }
+            initialDelaySeconds: 8
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits: { cpu: "1000m", memory: "1Gi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ts360-intelligence
+  namespace: thane-samadhan
+spec:
+  selector: { app: ts360-intelligence }
+  ports:
+    - port: 8001
+      targetPort: 8001
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ts360-web
+  namespace: thane-samadhan
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ts360-web
+  template:
+    metadata:
+      labels:
+        app: ts360-web
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/thanecity/ts360-web:latest
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ts360-web
+  namespace: thane-samadhan
+spec:
+  type: LoadBalancer
+  selector: { app: ts360-web }
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ts360-api-hpa
+  namespace: thane-samadhan
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ts360-api
+  minReplicas: 3
+  maxReplicas: 15
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
