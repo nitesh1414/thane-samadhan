@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { DEFAULT_TRANSLATOR_LANGUAGES, type TranslatorLanguage } from '@ts360/shared';
+import { DEFAULT_TRANSLATOR_LANGUAGES, type TranslatorLanguage } from '@nagpur360/shared';
 import { api } from '../lib/api';
 import {
   applyGoogleTranslateLanguage,

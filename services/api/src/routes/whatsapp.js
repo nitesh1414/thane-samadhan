@@ -9,23 +9,17 @@ const { requireAuth, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 
+// Approximate demonstration hints; production deployments should use approved
+// district boundaries and a verified place directory.
 const WARD_HINTS = [
-  { key: 'naupada', code: 'NPD', lat: 19.1905, lng: 72.9715 },
-  { key: 'kopri', code: 'NPD', lat: 19.184, lng: 72.981 },
-  { key: 'talao pali', code: 'NPD', lat: 19.1941, lng: 72.9762 },
-  { key: 'wagle', code: 'WGL', lat: 19.1965, lng: 72.9485 },
-  { key: 'lokmanya', code: 'LKM', lat: 19.2105, lng: 72.951 },
-  { key: 'vartak', code: 'VTK', lat: 19.2095, lng: 72.9685 },
-  { key: 'pokhran', code: 'VTK', lat: 19.212, lng: 72.966 },
-  { key: 'uthalsar', code: 'UTH', lat: 19.207, lng: 72.9845 },
-  { key: 'majiwada', code: 'MJW', lat: 19.212, lng: 72.974 },
-  { key: 'manpada', code: 'MJW', lat: 19.2435, lng: 72.9768 },
-  { key: 'ghodbunder', code: 'MJW', lat: 19.248, lng: 72.975 },
-  { key: 'hiranandani', code: 'MJW', lat: 19.2546, lng: 72.9822 },
-  { key: 'kalwa', code: 'KLW', lat: 19.2005, lng: 73.0055 },
-  { key: 'mumbra', code: 'MBR', lat: 19.1775, lng: 73.0235 },
-  { key: 'kausa', code: 'MBR', lat: 19.172, lng: 73.028 },
-  { key: 'diva', code: 'DVA', lat: 19.1875, lng: 73.0495 },
+  { key: 'civil lines', code: 'NAG', district: 'Nagpur', lat: 21.1517, lng: 79.0812 },
+  { key: 'nagpur station', code: 'NAG', district: 'Nagpur', lat: 21.1535, lng: 79.0875 },
+  { key: 'nagpur', code: 'NAG', district: 'Nagpur', lat: 21.1458, lng: 79.0882 },
+  { key: 'wardha', code: 'WRD', district: 'Wardha', lat: 20.7452, lng: 78.596 },
+  { key: 'bhandara', code: 'BHD', district: 'Bhandara', lat: 21.166, lng: 79.641 },
+  { key: 'gondia', code: 'GON', district: 'Gondia', lat: 21.1454, lng: 80.2102 },
+  { key: 'chandrapur', code: 'CHD', district: 'Chandrapur', lat: 19.9615, lng: 79.2961 },
+  { key: 'gadchiroli', code: 'GAD', district: 'Gadchiroli', lat: 20.1656, lng: 80.01 },
 ];
 
 async function handleInboundText({ fromPhone, senderName, text, lat, lng }) {
@@ -45,15 +39,15 @@ async function handleInboundText({ fromPhone, senderName, text, lat, lng }) {
   if (['HI', 'HELLO', 'NAMASTE', 'MENU', 'HELP', 'START', 'नमस्कार', 'नमस्ते', 'मराठी', 'हिंदी'].includes(upper)) {
     const reply =
       upper === 'मराठी' || trimmed === 'नमस्कार'
-        ? `नमस्कार! *ठाणे समाधान ३६०* मध्ये स्वागत आहे.\n\nपुढीलपैकी संदेश पाठवा:\n1️⃣ *REPORT <समस्या व ठिकाण>* — उदा. REPORT मानपाडा येथे खड्डा\n2️⃣ *STATUS <तक्रार क्र.>* — उदा. STATUS TMC-2026-00101\n3️⃣ *TANKER* — सक्रिय पाणी टँकर माहिती\n4️⃣ *HELP* — मदत व हेल्पलाइन (1800-222-108)`
+        ? `नमस्कार! *नागपूर समाधान ३६०* मध्ये स्वागत आहे.\n\nपुढीलपैकी संदेश पाठवा:\n1️⃣ *REPORT <समस्या व ठिकाण>* — उदा. REPORT नागपूर येथे खड्डा\n2️⃣ *STATUS <तक्रार क्र.>* — उदा. STATUS NAG-2026-00101\n3️⃣ *TANKER* — सक्रिय पाणी टँकर माहिती\n4️⃣ *HELP* — मदत व हेल्पलाइन (0712-2532123)`
         : upper === 'हिंदी' || trimmed === 'नमस्ते'
-        ? `नमस्ते! *ठाणे समाधान 360* में आपका स्वागत है।\n\nकृपया निम्न में से कोई संदेश भेजें:\n1️⃣ *REPORT <समस्या व पता>* — उदा. REPORT मुंब्रा में नाली चोक\n2️⃣ *STATUS <टिकट नंबर>* — उदा. STATUS TMC-2026-00101\n3️⃣ *TANKER* — सक्रिय पानी टैंकर की स्थिति\n4️⃣ *HELP* — सहायता हेल्पलाइन (1800-222-108)`
-        : `Namaste! Welcome to *Thane Samadhan 360* (TMC).\n\nReply with:\n1️⃣ *REPORT <issue & location>* — e.g. _REPORT Pothole near Manpada, Ghodbunder Rd_\n2️⃣ *STATUS <ticket>* — e.g. _STATUS TMC-2026-00101_\n3️⃣ *TANKER* — Live active water tankers\n4️⃣ *मराठी* or *हिंदी* — Switch language\n📞 24×7 Helpline: 1800-222-108`;
+        ? `नमस्ते! *नागपुर समाधान 360* में आपका स्वागत है।\n\nकृपया निम्न में से कोई संदेश भेजें:\n1️⃣ *REPORT <समस्या व पता>* — उदा. REPORT नागपुर में नाली चोक\n2️⃣ *STATUS <टिकट नंबर>* — उदा. STATUS NAG-2026-00101\n3️⃣ *TANKER* — सक्रिय पानी टैंकर की स्थिति\n4️⃣ *HELP* — सहायता हेल्पलाइन (0712-2532123)`
+        : `Namaste! Welcome to *Nagpur Samadhan 360* (Nagpur Division).\n\nReply with:\n1️⃣ *REPORT <issue & location>* — e.g. _REPORT Pothole near Civil Lines, Nagpur_\n2️⃣ *STATUS <ticket>* — e.g. _STATUS NAG-2026-00101_\n3️⃣ *TANKER* — Live active water tankers\n4️⃣ *मराठी* or *हिंदी* — Switch language\n📞 Divisional Commissioner Office: 0712-2532123`;
     return { reply, action: 'MENU' };
   }
 
   // Status check
-  const statusMatch = trimmed.match(/(?:STATUS|TRACK|स्थिती|स्थिति)?\s*(TMC-\d{4}-\d+)/i);
+  const statusMatch = trimmed.match(/(?:STATUS|TRACK|स्थिती|स्थिति)?\s*(NAG-\d{4}-\d+)/i);
   if (statusMatch) {
     const ticket = statusMatch[1].toUpperCase();
     const c = await db.queryOne(
@@ -67,7 +61,7 @@ async function handleInboundText({ fromPhone, senderName, text, lat, lng }) {
     }
     const due = new Date(c.sla_due_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
     return {
-      reply: `📋 *${c.ticket_no}*\n${c.title}\n• Ward: ${c.ward}\n• Status: *${c.status}*\n• Priority: ${c.priority}\n• Assigned: ${c.staff || 'Pending assignment'}\n• SLA Due: ${due}`,
+      reply: `📋 *${c.ticket_no}*\n${c.title}\n• District: ${c.ward}\n• Status: *${c.status}*\n• Priority: ${c.priority}\n• Assigned: ${c.staff || 'Pending assignment'}\n• SLA Due: ${due}`,
       action: 'STATUS',
       ticket_no: c.ticket_no,
     };
@@ -81,22 +75,22 @@ async function handleInboundText({ fromPhone, senderName, text, lat, lng }) {
        WHERE td.status IN ('IN_TRANSIT','DISPATCHED') LIMIT 5`
     );
     if (!active.length) {
-      return { reply: 'No water tankers are currently in transit. Book one anytime at the Thane Samadhan 360 portal.', action: 'TANKER' };
+      return { reply: 'No water tankers are currently in transit. Book one anytime at the Nagpur Samadhan 360 portal.', action: 'TANKER' };
     }
     const lines = active.map((a) => `🚚 ${a.vehicle_no} → ${a.society_or_area} (ETA ~${a.eta_minutes || 15} min)`).join('\n');
-    return { reply: `*Active TMC Water Tankers:*\n${lines}\n\nTrack live GPS on the Water Tankers page.`, action: 'TANKER' };
+    return { reply: `*Active NAGPUR Water Tankers:*\n${lines}\n\nTrack live GPS on the Water Tankers page.`, action: 'TANKER' };
   }
 
   // Otherwise create a real civic complaint via FastAPI triage + auto-routing!
   const body = trimmed.replace(/^(REPORT|तक्रार|शिकायत)\s*:?\s*/i, '').trim() || trimmed;
   if (body.length < 5) {
-    return { reply: 'Please include both the issue and location, e.g. _REPORT Garbage overflow near Wagle Estate Rd 16_.', action: 'PROMPT' };
+    return { reply: 'Please include both the issue and location, e.g. _REPORT Garbage overflow near Civil Lines, Nagpur_.', action: 'PROMPT' };
   }
 
   const lower = body.toLowerCase();
   const hint = WARD_HINTS.find((h) => lower.includes(h.key));
-  const useLat = lat ? Number(lat) : hint?.lat || 19.2015;
-  const useLng = lng ? Number(lng) : hint?.lng || 72.9715;
+  const useLat = lat ? Number(lat) : hint?.lat || 21.1458;
+  const useLng = lng ? Number(lng) : hint?.lng || 79.0882;
   const triage = await fastapi.triageComplaint({ text: body, lat: useLat, lng: useLng });
 
   const created = await createComplaint({
@@ -105,7 +99,7 @@ async function handleInboundText({ fromPhone, senderName, text, lat, lng }) {
     category_code: triage.suggested_category || 'OTHER',
     title: body.slice(0, 120),
     description: `${body} (Reported via WhatsApp Cloud API)`,
-    address: hint ? `Near ${hint.key.replace(/\b\w/g, (c) => c.toUpperCase())}, Thane` : 'Location via WhatsApp message, Thane',
+    address: hint ? `Near ${hint.key.replace(/\b\w/g, (c) => c.toUpperCase())}, ${hint.district}` : `Location via WhatsApp message, ${hint?.district || 'Nagpur Division'}`,
     lat: useLat,
     lng: useLng,
     channel: 'WHATSAPP',
@@ -114,7 +108,7 @@ async function handleInboundText({ fromPhone, senderName, text, lat, lng }) {
   });
 
   const c = created.complaint;
-  const reply = `✅ *Complaint Registered!*\n• Ticket: *${c.ticket_no}*\n• Category: ${c.category_name_en || c.category_code}\n• Ward: ${c.ward_name_en}\n• Assigned To: ${c.assigned_field_name || 'Ward Officer'}\n• SLA Target: ${c.sla_hours} hours\n\nReply *STATUS ${c.ticket_no}* anytime for live updates.`;
+  const reply = `✅ *Complaint Registered!*\n• Ticket: *${c.ticket_no}*\n• Category: ${c.category_name_en || c.category_code}\n• District: ${c.ward_name_en}\n• Assigned To: ${c.assigned_field_name || 'District Coordinator'}\n• SLA Target: ${c.sla_hours} hours\n\nReply *STATUS ${c.ticket_no}* anytime for live updates.`;
   return { reply, action: 'CREATED', complaint: c };
 }
 
@@ -168,7 +162,7 @@ router.post('/webhook', async (req, res) => {
 
 // Interactive Simulator endpoint for testing WhatsApp bot inside the web portal
 router.post('/simulate', async (req, res) => {
-  const { phone = '9820111222', name = 'Priya Kulkarni', text = '', lat, lng } = req.body || {};
+  const { phone = '9120111222', name = 'Priya Kulkarni', text = '', lat, lng } = req.body || {};
   if (!String(text).trim()) return res.status(400).json({ error: 'Message text is required.' });
   const outcome = await handleInboundText({ fromPhone: phone, senderName: name, text, lat, lng });
   await sendWhatsAppMessage({

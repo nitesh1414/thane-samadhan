@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { COLORS, useMobile } from '@ts360/mobile-core';
+import { COLORS, useMobile } from '@nagpur360/mobile-core';
 
 export default function FieldSync() {
   const { isOnline, pendingCount, runSync, signOut, user } = useMobile();

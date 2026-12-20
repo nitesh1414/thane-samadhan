@@ -2,7 +2,7 @@ import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
-import { COLORS, MobileProvider, OtpLoginScreen, useMobile } from '@ts360/mobile-core';
+import { COLORS, MobileProvider, OtpLoginScreen, useMobile } from '@nagpur360/mobile-core';
 
 function Gate() {
   const { user, ready } = useMobile();
@@ -16,10 +16,10 @@ function Gate() {
   if (!user) {
     return (
       <OtpLoginScreen
-        appTitle="TS360 Officer"
-        subtitle="Ward & Dept Supervision · Triage, Auto-Assign, SLA & Closure"
-        demoPhone="9820555601"
-        demoLabel="Anjali Sawant (Ward Officer)"
+        appTitle="Nagpur Samadhan 360 Officer"
+        subtitle="District & Department Supervision · Triage, Auto-Assign, SLA & Closure"
+        demoPhone="9120555601"
+        demoLabel="Amit Rao (District Coordinator)"
       />
     );
   }

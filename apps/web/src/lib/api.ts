@@ -1,6 +1,6 @@
-const TOKEN_KEY = 'ts360_access_token';
-const REFRESH_KEY = 'ts360_refresh_token';
-const USER_KEY = 'ts360_user';
+const TOKEN_KEY = 'nagpur360_access_token';
+const REFRESH_KEY = 'nagpur360_refresh_token';
+const USER_KEY = 'nagpur360_user';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '')
   .trim()

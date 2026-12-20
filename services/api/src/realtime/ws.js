@@ -12,7 +12,7 @@ function initWebSocket(httpServer) {
     ws.send(
       JSON.stringify({
         type: 'CONNECTED',
-        payload: { message: 'Thane Samadhan 360 Realtime Sync active', timestamp: new Date().toISOString() },
+        payload: { message: 'Nagpur Samadhan 360 Realtime Sync active', timestamp: new Date().toISOString() },
       })
     );
 

@@ -1,6 +1,6 @@
 declare global {
   interface Window {
-    __ts360GoogleTranslateInit?: () => void;
+    __nagpur360GoogleTranslateInit?: () => void;
     google?: typeof google & {
       translate?: {
         TranslateElement: {
@@ -20,9 +20,9 @@ declare global {
   }
 }
 
-const SCRIPT_ID = 'ts360-google-translate-script';
+const SCRIPT_ID = 'nagpur360-google-translate-script';
 const CONTAINER_ID = 'google_translate_element';
-const STORAGE_KEY = 'ts360_gt_lang';
+const STORAGE_KEY = 'nagpur360_gt_lang';
 
 let domGuardInstalled = false;
 let lastIncludedKey = '';
@@ -172,7 +172,7 @@ export function initGoogleTranslateWidget(codes: string[], onReadyChange?: (read
     scriptLoaded = true;
     mountWidget(codes);
   } else {
-    window.__ts360GoogleTranslateInit = () => {
+    window.__nagpur360GoogleTranslateInit = () => {
       scriptLoaded = true;
       scriptFailed = false;
       mountWidget(pendingCodes);
@@ -181,7 +181,7 @@ export function initGoogleTranslateWidget(codes: string[], onReadyChange?: (read
     if (!document.getElementById(SCRIPT_ID)) {
       const script = document.createElement('script');
       script.id = SCRIPT_ID;
-      script.src = 'https://translate.google.com/translate_a/element.js?cb=__ts360GoogleTranslateInit';
+      script.src = 'https://translate.google.com/translate_a/element.js?cb=__nagpur360GoogleTranslateInit';
       script.async = true;
       script.onerror = () => {
         scriptFailed = true;

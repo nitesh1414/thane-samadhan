@@ -1,20 +1,21 @@
 -- ============================================================================
--- Thane Samadhan 360 — Production MySQL 8.0 Schema
+-- Nagpur Samadhan 360 — Production MySQL 8.0 Schema
 -- Charset: utf8mb4_unicode_ci (full Devanagari support for Marathi & Hindi)
 -- Engine: InnoDB with strict foreign keys & spatial indexing
 -- Target: India Region (AWS RDS ap-south-1 Multi-AZ / NIC MeghRaj)
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS thane_samadhan
+CREATE DATABASE IF NOT EXISTS nagpur_samadhan
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE thane_samadhan;
+USE nagpur_samadhan;
 
 SET NAMES utf8mb4;
 SET time_zone = '+05:30';
 
--- 1. Ward Committees (Prabhaag Samitis — 9 official TMC administrative zones)
+-- 1. Districts (legacy wards table name retained for API compatibility)
+-- Demonstration GeoJSON is approximate; replace with approved Nagpur Division boundaries.
 CREATE TABLE IF NOT EXISTS wards (
   id INT AUTO_INCREMENT PRIMARY KEY,
   code VARCHAR(16) NOT NULL UNIQUE,
@@ -24,8 +25,8 @@ CREATE TABLE IF NOT EXISTS wards (
   zone_number INT NOT NULL,
   center_lat DECIMAL(10, 7) NOT NULL,
   center_lng DECIMAL(10, 7) NOT NULL,
-  population INT DEFAULT 0,
-  prabhaag_office_address VARCHAR(255) NOT NULL,
+  population INT NULL DEFAULT NULL,
+  district_office_address VARCHAR(255) NOT NULL,
   helpline VARCHAR(32) NOT NULL,
   geojson_polygon LONGTEXT NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -85,7 +86,7 @@ CREATE TABLE IF NOT EXISTS categories (
   is_active TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Ward-wise Auto-Assignment Routing Rules
+-- 5. District-wise Auto-Assignment Routing Rules
 CREATE TABLE IF NOT EXISTS routing_rules (
   id INT AUTO_INCREMENT PRIMARY KEY,
   ward_id INT NOT NULL,
@@ -102,7 +103,7 @@ CREATE TABLE IF NOT EXISTS routing_rules (
   CONSTRAINT fk_routing_l3 FOREIGN KEY (escalation_l3_user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6. Municipal QR Assets (Bins, Streetlights, Bus Stops, Tanker Points, Setu Desks)
+-- 6. Civic QR Assets (Bins, Streetlights, Road Points, Tanker Points, Setu Desks)
 CREATE TABLE IF NOT EXISTS qr_assets (
   id INT AUTO_INCREMENT PRIMARY KEY,
   qr_code VARCHAR(100) NOT NULL UNIQUE,

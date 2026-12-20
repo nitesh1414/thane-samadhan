@@ -92,7 +92,7 @@ function createApp() {
 
   app.get('/', (_req, res) => {
     res.json({
-      service: 'Thane Samadhan 360 — Central API Gateway',
+      service: 'Nagpur Samadhan 360 — Central API Gateway',
       docs: '/api/v1/health',
       region: config.APP_REGION,
     });

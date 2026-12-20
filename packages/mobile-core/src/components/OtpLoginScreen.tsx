@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import type { User } from '@ts360/shared';
+import type { User } from '@nagpur360/shared';
 import { mobileApi } from '../api';
 import { useMobile } from '../AuthContext';
 import { COLORS } from '../theme';
@@ -60,7 +60,7 @@ export function OtpLoginScreen({
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.header}>
-        <Text style={styles.corp}>ठाणे महानगरपालिका · TMC</Text>
+        <Text style={styles.corp}>Divisional Commissioner Office · Nagpur Division</Text>
         <Text style={styles.title}>{appTitle}</Text>
         <Text style={styles.sub}>{subtitle}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.langRow}>
@@ -87,7 +87,7 @@ export function OtpLoginScreen({
           value={phone}
           onChangeText={(v) => setPhone(v.replace(/\D/g, ''))}
           editable={step === 'PHONE'}
-          placeholder="9820xxxxxx"
+          placeholder="9120xxxxxx"
         />
 
         {step === 'OTP' && (

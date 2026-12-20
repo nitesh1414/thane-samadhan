@@ -65,7 +65,7 @@ NEGATIVE_WORDS = [
 
 def detect_language(text: str) -> str:
     if any("\u0900" <= ch <= "\u097f" for ch in text):
-        marathi_markers = ["आहे", "नाही", "मध्ये", "येथे", "झाले", "प्रभाग", "खड्डा", "पाणी", "कचरा", "रस्ता", "कृपया", "ठामपा"]
+        marathi_markers = ["आहे", "नाही", "मध्ये", "येथे", "झाले", "जिल्हा", "खड्डा", "पाणी", "कचरा", "रस्ता", "कृपया", "नागपूर"]
         if any(m in text for m in marathi_markers):
             return "mr"
         return "hi"

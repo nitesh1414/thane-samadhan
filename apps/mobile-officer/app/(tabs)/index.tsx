@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import type { Complaint } from '@ts360/shared';
-import { COLORS, cacheComplaints, getCachedComplaints, mobileApi, useMobile } from '@ts360/mobile-core';
+import type { Complaint } from '@nagpur360/shared';
+import { COLORS, cacheComplaints, getCachedComplaints, mobileApi, useMobile } from '@nagpur360/mobile-core';
 
 export default function OfficerQueue() {
   const { isOnline } = useMobile();
@@ -26,7 +26,7 @@ export default function OfficerQueue() {
   const autoAssign = async (id: number) => {
     try {
       await mobileApi(`/complaints/${id}/assign`, { method: 'PATCH', body: JSON.stringify({ auto: true }) });
-      Alert.alert('Assigned', 'Automatically routed to the least-loaded field staff in this ward.');
+      Alert.alert('Assigned', 'Automatically routed to the least-loaded field staff in this district.');
       load();
     } catch (e: any) {
       Alert.alert('Error', e.message);

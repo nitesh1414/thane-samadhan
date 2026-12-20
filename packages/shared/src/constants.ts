@@ -1,14 +1,16 @@
 import type { ComplaintPriority, ComplaintStatus, GoogleLanguageOption, ParsedQr, TranslatorLanguage, UserRole } from './types';
 
-export const THANE_CENTER = {
-  lat: 19.2183,
-  lng: 72.9781,
-  zoom: 12,
+export const NAGPUR_CENTER = {
+  lat: 21.1458,
+  lng: 79.0882,
+  zoom: 11,
 };
 
-export const THANE_HELPLINE = '1800-222-108';
-export const WHATSAPP_DISPLAY_NUMBER = '+91 22 2533 1590';
-export const WHATSAPP_LINK_NUMBER = '912225331590';
+// Only the Divisional Commissioner Office landline below was verified from the
+// official directory. A production WhatsApp number must be configured separately.
+export const NAGPUR_HELPLINE = '0712-2532123';
+export const WHATSAPP_DISPLAY_NUMBER = 'Official WhatsApp number not configured';
+export const WHATSAPP_LINK_NUMBER = '';
 
 export const STAFF_ROLES: UserRole[] = [
   'FIELD_STAFF',
@@ -51,30 +53,32 @@ export const PRIORITY_COLORS: Record<ComplaintPriority, { bg: string; text: stri
   CRITICAL: { bg: '#FEF2F2', text: '#B91C1C', hex: '#DC2626' },
 };
 
+// Sandbox identities only. These phone numbers are demonstration credentials,
+// not verified personal contact details for the named officeholders.
 export const DEMO_ACCOUNTS = [
   {
     label: 'Citizen (Priya Kulkarni)',
     role: 'CITIZEN' as UserRole,
-    phone: '9820111222',
-    ward: 'Naupada-Kopri',
+    phone: '9120111222',
+    ward: 'Nagpur district',
   },
   {
-    label: 'Field Staff (Rajesh Patil)',
+    label: 'Field Staff (Aarav Deshpande)',
     role: 'FIELD_STAFF' as UserRole,
-    phone: '9820333401',
-    ward: 'Majhiwada-Manpada',
+    phone: '9120333401',
+    ward: 'Nagpur district',
   },
   {
-    label: 'Ward Officer (Suresh Deshmukh)',
+    label: 'District Coordinator (Amit Rao)',
     role: 'WARD_OFFICER' as UserRole,
-    phone: '9820555601',
-    ward: 'Majhiwada-Manpada',
+    phone: '9120555601',
+    ward: 'Nagpur district',
   },
   {
-    label: 'Admin / Commissioner (Dr. Meera Joshi)',
+    label: 'Commissioner demo login',
     role: 'COMMISSIONER' as UserRole,
-    phone: '9820999001',
-    ward: 'TMC HQ (All Wards)',
+    phone: '9120999001',
+    ward: 'Nagpur Division',
   },
 ];
 
@@ -147,13 +151,13 @@ export function parseQrPayload(input: string): ParsedQr {
   const raw = (input || '').trim();
   if (!raw) return { raw, kind: 'UNKNOWN', code: '' };
 
-  // Support URLs like https://.../report?qr=TS360:ASSET:... or /track/TMC-2026-00101
+  // Support URLs like https://.../report?qr=NAG360:ASSET:... or /track/NAG-2026-00101
   try {
     if (raw.startsWith('http://') || raw.startsWith('https://')) {
       const url = new URL(raw);
       const qrParam = url.searchParams.get('qr');
       if (qrParam) return parseQrPayload(qrParam);
-      const trackMatch = url.pathname.match(/\/track\/(TMC-\d{4}-\d+)/i);
+      const trackMatch = url.pathname.match(/\/track\/(NAG-\d{4}-\d+)/i);
       if (trackMatch) return { raw, kind: 'COMPLAINT', code: trackMatch[1].toUpperCase() };
     }
   } catch {
@@ -161,25 +165,25 @@ export function parseQrPayload(input: string): ParsedQr {
   }
 
   const upper = raw.toUpperCase();
-  if (upper.startsWith('TS360:COMPLAINT:')) {
-    return { raw, kind: 'COMPLAINT', code: raw.slice('TS360:COMPLAINT:'.length).trim().toUpperCase() };
+  if (upper.startsWith('NAG360:COMPLAINT:')) {
+    return { raw, kind: 'COMPLAINT', code: raw.slice('NAG360:COMPLAINT:'.length).trim().toUpperCase() };
   }
-  if (upper.startsWith('TS360:ASSET:')) {
+  if (upper.startsWith('NAG360:ASSET:')) {
     return { raw, kind: 'ASSET', code: upper };
   }
-  if (upper.startsWith('TS360:TANKER:')) {
-    return { raw, kind: 'TANKER', code: raw.slice('TS360:TANKER:'.length).trim().toUpperCase() };
+  if (upper.startsWith('NAG360:TANKER:')) {
+    return { raw, kind: 'TANKER', code: raw.slice('NAG360:TANKER:'.length).trim().toUpperCase() };
   }
-  if (upper.startsWith('TS360:SETU:')) {
-    return { raw, kind: 'SETU', code: raw.slice('TS360:SETU:'.length).trim().toUpperCase() };
+  if (upper.startsWith('NAG360:SETU:')) {
+    return { raw, kind: 'SETU', code: raw.slice('NAG360:SETU:'.length).trim().toUpperCase() };
   }
-  if (/^TMC-\d{4}-\d+$/i.test(raw)) {
+  if (/^NAG-\d{4}-\d+$/i.test(raw)) {
     return { raw, kind: 'COMPLAINT', code: upper };
   }
-  if (/^TMC-[A-Z]{2,4}-[A-Z]{2,6}-\d+$/i.test(raw)) {
-    return { raw, kind: 'ASSET', code: `TS360:ASSET:${upper}` };
+  if (/^NAG-[A-Z]{2,4}-[A-Z]{2,6}-\d+$/i.test(raw)) {
+    return { raw, kind: 'ASSET', code: `NAG360:ASSET:${upper}` };
   }
-  if (/^TNK-\d{4}-\d+$/i.test(raw)) {
+  if (/^TNK-(?:NAG-)?\d{4}-\d+$/i.test(raw)) {
     return { raw, kind: 'TANKER', code: upper };
   }
   if (/^SETU-/i.test(raw)) {

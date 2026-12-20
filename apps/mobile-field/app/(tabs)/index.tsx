@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
-import type { Complaint } from '@ts360/shared';
+import type { Complaint } from '@nagpur360/shared';
 import {
   COLORS,
   cacheComplaints,
@@ -12,7 +12,7 @@ import {
   queueOfflinePhoto,
   uploadComplaintPhoto,
   useMobile,
-} from '@ts360/mobile-core';
+} from '@nagpur360/mobile-core';
 
 export default function FieldTasks() {
   const { isOnline, refreshPending } = useMobile();

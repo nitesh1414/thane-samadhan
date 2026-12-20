@@ -1,4 +1,4 @@
-# Thane Samadhan 360 — India Cloud Infrastructure (AWS Mumbai ap-south-1)
+# Nagpur Samadhan 360 — India Cloud Infrastructure (AWS Mumbai ap-south-1)
 # DPDP Act 2023 & MeitY data-residency compliant: all compute, DB, cache, and object storage stay in ap-south-1.
 
 terraform {
@@ -15,8 +15,8 @@ provider "aws" {
   region = var.aws_region
   default_tags {
     tags = {
-      Project       = "ThaneSamadhan360"
-      Organization  = "TMC"
+      Project       = "NagpurSamadhan360"
+      Organization  = "Divisional Commissioner Office, Nagpur Division"
       DataResidency = "India"
       Region        = var.aws_region
     }
@@ -38,8 +38,8 @@ variable "db_password" {
   sensitive = true
 }
 
-resource "aws_kms_key" "ts360" {
-  description             = "KMS key for Thane Samadhan 360 evidence media, RDS, and Redis"
+resource "aws_kms_key" "nagpur360" {
+  description             = "KMS key for Nagpur Samadhan 360 evidence media, RDS, and Redis"
   deletion_window_in_days = 30
   enable_key_rotation     = true
 }
@@ -48,7 +48,7 @@ resource "aws_vpc" "main" {
   cidr_block           = "10.36.0.0/16"
   enable_dns_hostnames = true
   enable_dns_support   = true
-  tags                 = { Name = "ts360-vpc-${var.environment}" }
+  tags                 = { Name = "nagpur360-vpc-${var.environment}" }
 }
 
 resource "aws_subnet" "private_a" {
@@ -64,22 +64,22 @@ resource "aws_subnet" "private_b" {
 }
 
 resource "aws_db_subnet_group" "mysql" {
-  name       = "ts360-mysql-subnets"
+  name       = "nagpur360-mysql-subnets"
   subnet_ids = [aws_subnet.private_a.id, aws_subnet.private_b.id]
 }
 
 resource "aws_db_instance" "mysql" {
-  identifier              = "ts360-mysql-${var.environment}"
+  identifier              = "nagpur360-mysql-${var.environment}"
   engine                  = "mysql"
   engine_version          = "8.0"
   instance_class          = "db.m6i.large"
   allocated_storage       = 100
   max_allocated_storage   = 1000
   storage_encrypted       = true
-  kms_key_id              = aws_kms_key.ts360.arn
+  kms_key_id              = aws_kms_key.nagpur360.arn
   multi_az                = true
-  db_name                 = "thane_samadhan"
-  username                = "ts360admin"
+  db_name                 = "nagpur_samadhan"
+  username                = "nagpur360admin"
   password                = var.db_password
   db_subnet_group_name    = aws_db_subnet_group.mysql.name
   backup_retention_period = 14
@@ -88,13 +88,13 @@ resource "aws_db_instance" "mysql" {
 }
 
 resource "aws_elasticache_subnet_group" "redis" {
-  name       = "ts360-redis-subnets"
+  name       = "nagpur360-redis-subnets"
   subnet_ids = [aws_subnet.private_a.id, aws_subnet.private_b.id]
 }
 
 resource "aws_elasticache_replication_group" "redis" {
-  replication_group_id       = "ts360-redis-${var.environment}"
-  description                = "Redis 7 cache and BullMQ queue for Thane Samadhan 360"
+  replication_group_id       = "nagpur360-redis-${var.environment}"
+  description                = "Redis 7 cache and BullMQ queue for Nagpur Samadhan 360"
   node_type                  = "cache.r6g.large"
   num_cache_clusters         = 2
   engine_version             = "7.1"
@@ -105,7 +105,7 @@ resource "aws_elasticache_replication_group" "redis" {
 }
 
 resource "aws_s3_bucket" "evidence" {
-  bucket = "tmc-ts360-evidence-${var.environment}-ap-south-1"
+  bucket = "nagpur-samadhan-360-evidence-${var.environment}-ap-south-1"
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "evidence" {
@@ -113,7 +113,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "evidence" {
   rule {
     apply_server_side_encryption_by_default {
       sse_algorithm     = "aws:kms"
-      kms_master_key_id = aws_kms_key.ts360.arn
+      kms_master_key_id = aws_kms_key.nagpur360.arn
     }
   }
 }

@@ -5,12 +5,12 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 
 from . import analytics, config, db, gis, triage
-from .wards_geojson import THANE_LANDMARKS, WARDS_GEO
+from .wards_geojson import NAGPUR_LANDMARKS, WARDS_GEO
 
 app = FastAPI(
-    title="Thane Samadhan 360 — Intelligence & GIS Service",
+    title="Nagpur Samadhan 360 — Intelligence & GIS Service",
     version="1.0.0",
-    description="Python FastAPI analytics, GIS point-in-polygon ward routing, hotspot clustering, and multilingual (EN/MR/HI) triage engine.",
+    description="Python FastAPI analytics, GIS point-in-polygon district routing, hotspot clustering, and multilingual (EN/MR/HI) triage engine.",
 )
 
 app.add_middleware(
@@ -37,7 +37,7 @@ class SentimentRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "service": "thane-samadhan-intelligence",
+        "service": "nagpur-samadhan-intelligence",
         "runtime": "python-fastapi",
         "db_driver": db.get_driver(),
         "region": config.APP_REGION,
@@ -56,7 +56,7 @@ def api_hotspots(radius_m: float = Query(550.0, ge=100, le=3000), min_points: in
 
 @app.get("/api/gis/landmarks")
 def api_landmarks():
-    return {"landmarks": THANE_LANDMARKS, "wards_count": len(WARDS_GEO)}
+    return {"landmarks": NAGPUR_LANDMARKS, "wards_count": len(WARDS_GEO)}
 
 
 @app.post("/api/triage")
@@ -93,5 +93,5 @@ def api_officers_csv():
     return PlainTextResponse(
         content=analytics.officer_performance_csv(),
         media_type="text/csv",
-        headers={"Content-Disposition": 'attachment; filename="thane-officer-performance.csv"'},
+        headers={"Content-Disposition": 'attachment; filename="nagpur-officer-performance.csv"'},
     )

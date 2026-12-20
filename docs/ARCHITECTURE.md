@@ -1,66 +1,73 @@
-# Thane Samadhan 360 — System Architecture
+# Nagpur Samadhan 360 — architecture
 
-## 1. Platform Overview
-**Thane Samadhan 360** is a centralized, multilingual (English, Marathi, Hindi) civic governance platform engineered for **Thane Municipal Corporation (TMC)** across all **9 Prabhaag Samitis (Wards)**.
+## 1. Platform overview
 
-```
-                    ┌───────────────────────────────────────────┐
-                    │   Nginx / Ingress (TLS, ap-south-1 IN)    │
-                    └──────┬──────────────────────┬─────────────┘
-                           │                      │
-         ┌─────────────────▼──────┐    ┌──────────▼────────────────────┐
-         │  apps/web (React 19)   │    │  services/api (Node.js 22)    │
-         │  - Citizen Portal (/)  │◄──►│  - REST /api/v1/*             │
-         │  - Admin Center        │ WS │  - WebSocket /ws (live sync)  │
-         │  - Field/Officer Web   │    │  - OTP Auth, JWT, RBAC        │
-         └────────────────────────┘    │  - Auto-Routing & SLA Engine  │
-                                       │  - WhatsApp Cloud API v21     │
-  ┌──────────────────────────────┐     │  - Expo Push + Offline Sync   │
-  │  3 Expo 58 Mobile Apps       │     └───┬──────────┬───────────┬────┘
-  │  - apps/mobile-citizen       │         │          │           │
-  │  - apps/mobile-field         ├─────────┘          │           │
-  │  - apps/mobile-officer       │                    ▼           ▼
-  │  + expo-sqlite offline DB    │       ┌────────────────┐  ┌──────────────┐
-  └──────────────────────────────┘       │  MySQL 8.0     │  │   Redis 7    │
-                                         │  (utf8mb4,     │  │  (Cache +    │
-                                         │   22 tables)   │  │   BullMQ)    │
-                                         └───────▲────────┘  └──────────────┘
-                                                 │
-                                    ┌────────────┴────────────────┐
-                                    │ services/intelligence       │
-                                    │ (Python 3.11 + FastAPI)     │
-                                    │ - GIS Ward Point-in-Polygon │
-                                    │ - Hotspot & Duplicate Det.  │
-                                    │ - EN/MR/HI Triage & NLP     │
-                                    │ - Analytics & CSV Export    │
-                                    └─────────────────────────────┘
+**Nagpur Samadhan 360** is a multilingual (English, Marathi, Hindi) civic-governance demonstration for the **Divisional Commissioner Office, Nagpur Division**. It covers the division's six districts: Nagpur, Wardha, Bhandara, Gondia, Chandrapur, and Gadchiroli.
+
+```text
+                    Nginx / Ingress
+                           |
+          +----------------+----------------+
+          |                                 |
+  apps/web (React)                    services/api (Node.js)
+  - /nagpur citizen portal            - REST /api/v1/*
+  - Commissioner command center       - WebSocket /ws
+  - Field/officer workbenches         - OTP auth, JWT, RBAC
+                                      - Routing and SLA engine
+                                      - WhatsApp integration/simulator
+          |                                 |
+  3 Expo mobile apps                       +----------------+
+  - Citizen                                    |                |
+  - Field staff                                v                v
+  - Officer                                    MySQL 8.0       Redis 7
+  + Expo SQLite offline storage                |                |
+                                               +-------+--------+
+                                                       |
+                                              services/intelligence
+                                              (Python + FastAPI)
+                                              - District GIS routing
+                                              - Hotspot/duplicate detection
+                                              - EN/MR/HI triage
+                                              - Analytics and CSV export
 ```
 
-## 2. Database Design (`database/schema.mysql.sql`)
-22 normalized InnoDB (`utf8mb4_unicode_ci`) tables supporting full multilingual text (including Devanagari and Google Translator language configuration):
-- **Core**: `wards` (9 TMC Prabhaag Samitis with GeoJSON), `categories` (9 municipal departments + SLA hours), `users` (6 RBAC roles), `otp_codes` (SHA-256 hashed, 5-min TTL, attempt-limited), `routing_rules`.
-- **Grievances**: `qr_assets`, `complaints`, `complaint_photos` (`CITIZEN`, `BEFORE`, `AFTER`), `complaint_updates`, `complaint_verifications` (GPS haversine distance / QR), `sla_escalations` (L1 → L2 → L3), `feedback`.
-- **Civic Services**: `water_tankers`, `tanker_deliveries` (4-digit OTP), `setu_centers`, `setu_services`, `setu_appointments` (capacity-capped hourly slots), `welfare_schemes`.
-- **Operations & Sync**: `notification_logs` (WhatsApp & Expo Push), `offline_sync_log` (idempotent `client_sync_id` deduplication), `audit_logs`.
+The browser application is served at `/nagpur`; `/` redirects to it. Mobile apps call the same API through their configured `EXPO_PUBLIC_API_URL`.
 
-### Unified Driver & Local Dev Fallback
-- **Production (`docker-compose.yml` / `DB_CLIENT=mysql`)**: Connects to **MySQL 8.0** via `mysql2/promise` (Node.js) and `PyMySQL` (FastAPI), **Redis 7** via `ioredis` + **BullMQ**.
-- **Zero-dependency local sandbox (`DB_CLIENT=auto` when `mysqld`/`redis-server` are absent)**: Transparently falls back to Node 22 `node:sqlite` (WAL mode, shared `data/thane_samadhan.db` with Python `sqlite3`), in-memory TTL cache, and in-process async job runner.
+## 2. Database and seed data
 
-## 3. Role-Based Access Control (RBAC)
+`database/schema.mysql.sql` defines the MySQL 8.0 schema with UTF-8 support for Devanagari text. `services/api/src/db/schema-sqlite.js` provides the local development fallback. The API seed creates six district records and demonstration operational data.
+
+The internal table and field names `wards` and `ward_id` remain for compatibility with the existing API and mobile models. In this Nagpur-only application their records represent districts; user-facing text uses “district” where appropriate.
+
+### Unified driver and local fallback
+
+- **Deployment:** `DB_CLIENT=mysql` connects to MySQL 8.0 through `mysql2` (Node.js) and `PyMySQL` (FastAPI). Redis provides cache/queue services when configured.
+- **Local sandbox:** `DB_CLIENT=auto` can use Node's SQLite driver in WAL mode and an in-memory cache/queue fallback. The default local database path is `data/nagpur_samadhan.db`.
+
+## 3. Role-based access control
+
 | Role | Capabilities |
 |---|---|
-| `CITIZEN` | Report issues (Web/Mobile/QR/WhatsApp), track own tickets, book Setu slots, request tankers, submit feedback |
-| `FIELD_STAFF` | View assigned tasks, GPS/QR on-site verify, upload before/after photos, offline SQLite sync, verify tanker OTP |
-| `WARD_OFFICER` | Manage ward queue, auto/manual assign field staff, inspect SLA breaches, approve & close resolved complaints |
-| `DEPT_OFFICER` | Cross-ward department oversight, L2 escalations, officer performance reports |
-| `COMMISSIONER` | Full citywide Command Center, L3 escalations, SLA policy edits, audit & analytics |
-| `ADMIN` | Full platform administration, QR asset registry, WhatsApp/Push config, staff & routing management |
+| `CITIZEN` | Report issues, track tickets, book services, request tankers, and submit feedback |
+| `FIELD_STAFF` | View assigned tasks, perform GPS/QR verification, upload evidence, and sync offline work |
+| `WARD_OFFICER` | Manage a district queue, assign staff, review SLA breaches, and approve closure |
+| `DEPT_OFFICER` | Provide cross-district department oversight and L2 escalation |
+| `COMMISSIONER` | Provide division-wide command-center access, L3 escalation, policy, and analytics |
+| `ADMIN` | Administer QR assets, staff, routing, notifications, and platform configuration |
 
-## 4. Offline-First Mobile Sync (`packages/mobile-core`)
-All 3 Expo 58 apps embed `expo-sqlite` (`thane_samadhan_360.db`) in WAL mode with `cached_complaints`, `cached_tankers`, `offline_queue`, and `offline_photos`. Mutations (`CREATE_COMPLAINT`, `VERIFY_COMPLAINT`, `UPDATE_STATUS`, `ADD_NOTE`, `ASSIGN_COMPLAINT`, `VERIFY_TANKER`) carry a unique `client_sync_id` replayed to `POST /api/v1/sync/batch` on reconnect and deduplicated via `offline_sync_log`.
+Role names are retained as stable API identifiers; the Nagpur workflow labels district coordinators and department officers in the user interface.
 
-## 5. India-Based Cloud Hosting & Security
-- Target region: **AWS Mumbai (`ap-south-1`)** (or MeitY MeghRaj GI Cloud), documented in `infra/terraform/main.tf` and `infra/k8s/deployment.yaml`.
-- KMS encryption at rest for RDS MySQL Multi-AZ, ElastiCache Redis, and S3 evidence bucket; TLS 1.3 in transit.
-- Helmet security headers, rate limiting, strict MIME validation on photo uploads, hashed OTPs, masked citizen phone numbers on public tracking, HMAC-SHA256 webhook verification for WhatsApp Cloud API.
+## 4. Offline-first mobile synchronization
+
+The three Expo apps embed `expo-sqlite` in `packages/mobile-core`. Cached complaints and tankers, offline mutations, and photo evidence are stored locally. Mutations carry a unique `client_sync_id` and are replayed to `POST /api/v1/sync/batch` on reconnect with idempotency protection.
+
+## 5. GIS and intelligence
+
+The FastAPI service provides point-in-polygon district routing, hotspot analysis, deterministic multilingual triage, sentiment classification, and analytics. Its current polygons and landmarks are approximate demonstration data, not official boundaries. Approved GIS shapefiles and a verified place directory are required for production.
+
+## 6. Deployment and security
+
+- Docker Compose provides a local MySQL/Redis/API/web stack.
+- `infra/k8s/deployment.yaml` and `infra/terraform/main.tf` are India-region deployment examples, not evidence of an approved government hosting environment.
+- The application includes Helmet headers, rate limiting, upload validation, hashed OTPs, RBAC, masked public phone numbers, and optional HMAC webhook verification.
+- Production secrets, approved GIS data, official service catalogues, mapping credentials, WhatsApp credentials, backups, audit controls, accessibility review, and security testing remain required before deployment.

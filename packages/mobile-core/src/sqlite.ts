@@ -1,5 +1,5 @@
 import * as SQLite from 'expo-sqlite';
-import type { Complaint, OfflineMutation, TankerDelivery } from '@ts360/shared';
+import type { Complaint, OfflineMutation, TankerDelivery } from '@nagpur360/shared';
 import { mobileApi, uploadComplaintPhoto } from './api';
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
@@ -7,7 +7,7 @@ let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 async function getDb(): Promise<SQLite.SQLiteDatabase> {
   if (!dbPromise) {
     dbPromise = (async () => {
-      const db = await SQLite.openDatabaseAsync('thane_samadhan_360.db');
+      const db = await SQLite.openDatabaseAsync('nagpur_samadhan_360.db');
       await db.execAsync(`
         PRAGMA journal_mode = WAL;
         CREATE TABLE IF NOT EXISTS cached_complaints (

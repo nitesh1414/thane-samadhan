@@ -19,9 +19,9 @@ async function initQueue() {
   }
   try {
     const connection = { url: config.REDIS_URL, maxRetriesPerRequest: null };
-    bullQueue = new Queue('ts360-jobs', { connection });
+    bullQueue = new Queue('nagpur360-jobs', { connection });
     bullWorker = new Worker(
-      'ts360-jobs',
+      'nagpur360-jobs',
       async (job) => {
         const fn = handlers.get(job.name);
         if (!fn) return;

@@ -12,7 +12,7 @@ router.get('/', async (_req, res) => {
   const intelligence = await fastapi.checkHealth();
   res.json({
     status: 'ok',
-    service: 'thane-samadhan-360-api',
+    service: 'nagpur-samadhan-360-api',
     version: '1.0.0',
     region: config.APP_REGION,
     environment: config.NODE_ENV,

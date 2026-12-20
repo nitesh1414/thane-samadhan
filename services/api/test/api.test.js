@@ -1,6 +1,6 @@
 process.env.NODE_ENV = 'test';
 process.env.DB_CLIENT = 'sqlite';
-process.env.SQLITE_PATH = `/tmp/ts360-test-${Date.now()}.db`;
+process.env.SQLITE_PATH = `/tmp/nagpur360-test-${Date.now()}.db`;
 process.env.DEMO_OTP_MODE = 'true';
 
 const fs = require('node:fs');
@@ -62,14 +62,15 @@ test.after(async () => {
   }
 });
 
-test('1. Health & public endpoints return seeded TMC data', async () => {
+test('1. Health & public endpoints return seeded Nagpur district data', async () => {
   const h = await req('/api/v1/health');
   assert.equal(h.status, 200);
   assert.equal(h.json.status, 'ok');
 
   const wards = await req('/api/v1/public/wards');
   assert.equal(wards.status, 200);
-  assert.equal(wards.json.wards.length, 9);
+  assert.equal(wards.json.wards.length, 6);
+  assert.ok(wards.json.wards.every((ward) => ward.population === null));
 
   const cats = await req('/api/v1/public/categories');
   assert.equal(cats.status, 200);
@@ -77,7 +78,8 @@ test('1. Health & public endpoints return seeded TMC data', async () => {
 
   const stats = await req('/api/v1/public/stats');
   assert.equal(stats.status, 200);
-  assert.equal(stats.json.total_complaints, 26);
+  assert.equal(stats.json.total_complaints, 12);
+  assert.equal(stats.json.wards_covered, 6);
 
   const svcs = await req('/api/v1/setu/services');
   assert.equal(svcs.status, 200);
@@ -86,19 +88,19 @@ test('1. Health & public endpoints return seeded TMC data', async () => {
 });
 
 test('2. OTP authentication, JWT verification & RBAC isolation', async () => {
-  const c = await login('9820111222');
+  const c = await login('9120111222');
   citizenToken = c.accessToken;
   assert.equal(c.user.role, 'CITIZEN');
 
-  const f = await login('9820333401');
+  const f = await login('9120333401');
   fieldToken = f.accessToken;
   assert.equal(f.user.role, 'FIELD_STAFF');
 
-  const o = await login('9820555601');
+  const o = await login('9120555601');
   officerToken = o.accessToken;
   assert.equal(o.user.role, 'WARD_OFFICER');
 
-  const a = await login('9820999001');
+  const a = await login('9120999001');
   adminToken = a.accessToken;
   assert.equal(a.user.role, 'COMMISSIONER');
 
@@ -118,18 +120,18 @@ test('3. Complaint creation, automatic ward routing & public tracking', async ()
     headers: { Authorization: `Bearer ${citizenToken}` },
     body: JSON.stringify({
       citizen_name: 'Priya Kulkarni',
-      citizen_phone: '9820111222',
+      citizen_phone: '9120111222',
       category_code: 'POTHOLE',
-      title: 'Test deep pothole on Ghodbunder service road',
-      description: 'Urgent deep pothole causing accidents near Hiranandani Estate',
-      address: 'Hiranandani Estate Gate 2, Ghodbunder Road',
-      lat: 19.2545,
-      lng: 72.9822,
+      title: 'Test deep pothole near Civil Lines, Nagpur',
+      description: 'Urgent deep pothole causing accidents near Civil Lines',
+      address: 'Civil Lines Main Road, Nagpur',
+      lat: 21.1517,
+      lng: 79.0812,
       channel: 'WEB',
     }),
   });
   assert.equal(r.status, 201, r.text);
-  assert.ok(r.json.complaint.ticket_no.startsWith('TMC-'));
+  assert.ok(r.json.complaint.ticket_no.startsWith('NAG-'));
   assert.ok(r.json.complaint.ward_id);
   createdComplaint = r.json.complaint;
 
@@ -143,7 +145,7 @@ test('4. Field GPS verification, status lifecycle, officer closure & citizen fee
   const v = await req(`/api/v1/complaints/${createdComplaint.id}/verify`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${fieldToken}` },
-    body: JSON.stringify({ method: 'GPS', lat: 19.2545, lng: 72.9822, note: 'On-site check completed' }),
+    body: JSON.stringify({ method: 'GPS', lat: 21.1517, lng: 79.0812, note: 'On-site check completed' }),
   });
   assert.equal(v.status, 200, v.text);
   assert.equal(v.json.distance_m, 0);
@@ -172,18 +174,18 @@ test('4. Field GPS verification, status lifecycle, officer closure & citizen fee
 });
 
 test('5. QR asset resolution, SVG QR generation & WhatsApp bot simulator', async () => {
-  const qr = await req('/api/v1/qr/resolve?code=TS360:ASSET:TMC-NPD-BIN-101');
+  const qr = await req('/api/v1/qr/resolve?code=NAG360:ASSET:NAG-NAG-BIN-101');
   assert.equal(qr.status, 200, qr.text);
   assert.equal(qr.json.kind, 'ASSET');
-  assert.equal(qr.json.asset.qr_code, 'TS360:ASSET:TMC-NPD-BIN-101');
+  assert.equal(qr.json.asset.qr_code, 'NAG360:ASSET:NAG-NAG-BIN-101');
 
-  const svg = await req('/api/v1/qr/image?payload=TS360:ASSET:TMC-NPD-BIN-101');
+  const svg = await req('/api/v1/qr/image?payload=NAG360:ASSET:NAG-NAG-BIN-101');
   assert.equal(svg.status, 200);
   assert.ok(svg.text.includes('<svg'));
 
   const wa = await req('/api/v1/whatsapp/simulate', {
     method: 'POST',
-    body: JSON.stringify({ phone: '9820111222', text: `STATUS ${createdComplaint.ticket_no}` }),
+    body: JSON.stringify({ phone: '9120111222', text: `STATUS ${createdComplaint.ticket_no}` }),
   });
   assert.equal(wa.status, 200, wa.text);
   assert.ok(wa.json.reply.includes(createdComplaint.ticket_no));
@@ -236,7 +238,7 @@ test('7. Water tankers, Setu appointment booking & welfare scheme eligibility', 
       center_id: 1,
       service_code: firstServiceCode,
       applicant_name: 'Test Citizen',
-      applicant_phone: '9820111222',
+      applicant_phone: '9120111222',
       appointment_date: '2026-12-20',
       time_slot: '10:30 - 11:30',
     }),
@@ -314,7 +316,7 @@ test('9. Google Translator languages: public listing, admin add/delete, RBAC & d
       center_id: 1,
       service_code: 'INCOME_CERT',
       applicant_name: 'Gujarati Citizen',
-      applicant_phone: '9820111222',
+      applicant_phone: '9120111222',
       appointment_date: '2026-12-21',
       time_slot: '11:30 - 12:30',
       language: 'gu',

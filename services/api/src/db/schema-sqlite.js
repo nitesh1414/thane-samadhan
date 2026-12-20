@@ -1,4 +1,4 @@
-const SQLITE_SCHEMA_SQL = `
+const WARDS_TABLE_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS wards (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   code TEXT NOT NULL UNIQUE,
@@ -8,13 +8,15 @@ CREATE TABLE IF NOT EXISTS wards (
   zone_number INTEGER NOT NULL,
   center_lat REAL NOT NULL,
   center_lng REAL NOT NULL,
-  population INTEGER DEFAULT 0,
-  prabhaag_office_address TEXT NOT NULL,
+  population INTEGER DEFAULT NULL,
+  district_office_address TEXT NOT NULL,
   helpline TEXT NOT NULL,
   geojson_polygon TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+`;
 
+const SQLITE_SCHEMA_SQL = WARDS_TABLE_SCHEMA_SQL + `
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   phone TEXT NOT NULL UNIQUE,
@@ -357,4 +359,4 @@ CREATE TABLE IF NOT EXISTS translator_languages (
 );
 `;
 
-module.exports = { SQLITE_SCHEMA_SQL };
+module.exports = { SQLITE_SCHEMA_SQL, WARDS_TABLE_SCHEMA_SQL };

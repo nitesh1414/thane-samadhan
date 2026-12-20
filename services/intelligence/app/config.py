@@ -8,12 +8,12 @@ load_dotenv(ROOT_DIR / ".env")
 DB_CLIENT = os.getenv("DB_CLIENT", "auto").lower()
 MYSQL_HOST = os.getenv("MYSQL_HOST", "127.0.0.1")
 MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
-MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "thane_samadhan")
-MYSQL_USER = os.getenv("MYSQL_USER", "ts360_user")
+MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "nagpur_samadhan")
+MYSQL_USER = os.getenv("MYSQL_USER", "nagpur360_user")
 MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "")
 MYSQL_SSL = os.getenv("MYSQL_SSL", "false").lower() == "true"
 
-_raw_sqlite = os.getenv("SQLITE_PATH", "./data/thane_samadhan.db")
+_raw_sqlite = os.getenv("SQLITE_PATH", "./data/nagpur_samadhan.db")
 SQLITE_PATH = str((ROOT_DIR / _raw_sqlite).resolve()) if not os.path.isabs(_raw_sqlite) else _raw_sqlite
 
 INTELLIGENCE_PORT = int(os.getenv("INTELLIGENCE_PORT", "8001"))
