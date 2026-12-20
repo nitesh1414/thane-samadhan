@@ -1,8 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
 
-const TOKEN_KEY = 'ts360_mobile_token';
-const USER_KEY = 'ts360_mobile_user';
+const TOKEN_KEY = 'nagpur360_mobile_token';
+const USER_KEY = 'nagpur360_mobile_user';
 
 export function getApiBaseUrl(): string {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL;

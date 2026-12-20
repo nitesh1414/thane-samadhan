@@ -5,27 +5,27 @@ const db = require('../db');
 const TEMPLATES = {
   COMPLAINT_CREATED: {
     en: (d) =>
-      `Thane Samadhan 360: Thank you ${d.name}. Your complaint ${d.ticketNo} (${d.category}) in ${d.ward} Ward is registered. SLA deadline: ${d.slaHours} hrs. Track: ${d.trackUrl}`,
+      `Nagpur Samadhan 360: Thank you ${d.name}. Your complaint ${d.ticketNo} (${d.category}) in ${d.ward} district is registered. SLA deadline: ${d.slaHours} hrs. Track: ${d.trackUrl}`,
     mr: (d) =>
-      `ठाणे समाधान ३६०: धन्यवाद ${d.name}. तुमची तक्रार ${d.ticketNo} (${d.category}) प्रभाग ${d.ward} मध्ये नोंदवली आहे. SLA मुदत: ${d.slaHours} तास. ट्रॅक करा: ${d.trackUrl}`,
+      `नागपूर समाधान ३६०: धन्यवाद ${d.name}. तुमची तक्रार ${d.ticketNo} (${d.category}) जिल्हा ${d.ward} मध्ये नोंदवली आहे. SLA मुदत: ${d.slaHours} तास. ट्रॅक करा: ${d.trackUrl}`,
     hi: (d) =>
-      `ठाणे समाधान 360: धन्यवाद ${d.name}। आपकी शिकायत ${d.ticketNo} (${d.category}) वार्ड ${d.ward} में दर्ज हुई है। SLA समय: ${d.slaHours} घंटे। ट्रैक करें: ${d.trackUrl}`,
+      `नागपुर समाधान 360: धन्यवाद ${d.name}। आपकी शिकायत ${d.ticketNo} (${d.category}) जिला ${d.ward} में दर्ज हुई है। SLA समय: ${d.slaHours} घंटे। ट्रैक करें: ${d.trackUrl}`,
   },
   COMPLAINT_ASSIGNED: {
     en: (d) =>
-      `Thane Samadhan 360: Complaint ${d.ticketNo} has been assigned to ${d.staffName} (${d.ward} Ward) for on-site verification.`,
+      `Nagpur Samadhan 360: Complaint ${d.ticketNo} has been assigned to ${d.staffName} (${d.ward} district) for on-site verification.`,
     mr: (d) =>
-      `ठाणे समाधान ३६०: तक्रार ${d.ticketNo} स्थळ पडताळणीसाठी ${d.staffName} (${d.ward} प्रभाग) यांना नेमली आहे.`,
+      `नागपूर समाधान ३६०: तक्रार ${d.ticketNo} स्थळ पडताळणीसाठी ${d.staffName} (${d.ward} जिल्हा) यांना नेमली आहे.`,
     hi: (d) =>
-      `ठाणे समाधान 360: शिकायत ${d.ticketNo} स्थल सत्यापन हेतु ${d.staffName} (${d.ward} वार्ड) को सौंपी गई है।`,
+      `नागपुर समाधान 360: शिकायत ${d.ticketNo} स्थल सत्यापन हेतु ${d.staffName} (${d.ward} जिला) को सौंपी गई है।`,
   },
   COMPLAINT_RESOLVED: {
     en: (d) =>
-      `Thane Samadhan 360: Good news! Complaint ${d.ticketNo} is marked RESOLVED. Please inspect & share your feedback: ${d.trackUrl}`,
+      `Nagpur Samadhan 360: Good news! Complaint ${d.ticketNo} is marked RESOLVED. Please inspect & share your feedback: ${d.trackUrl}`,
     mr: (d) =>
-      `ठाणे समाधान ३६०: शुभ वार्ता! तक्रार ${d.ticketNo} चे निवारण पूर्ण झाले आहे. कृपया फोटो पाहून अभिप्राय नोंदवा: ${d.trackUrl}`,
+      `नागपूर समाधान ३६०: शुभ वार्ता! तक्रार ${d.ticketNo} चे निवारण पूर्ण झाले आहे. कृपया फोटो पाहून अभिप्राय नोंदवा: ${d.trackUrl}`,
     hi: (d) =>
-      `ठाणे समाधान 360: शुभ समाचार! शिकायत ${d.ticketNo} हल हो गई है। कृपया जांचें और फ़ीडबैक दें: ${d.trackUrl}`,
+      `नागपुर समाधान 360: शुभ समाचार! शिकायत ${d.ticketNo} हल हो गई है। कृपया जांचें और फ़ीडबैक दें: ${d.trackUrl}`,
   },
   SLA_ESCALATED: {
     en: (d) =>
@@ -37,19 +37,19 @@ const TEMPLATES = {
   },
   TANKER_DISPATCHED: {
     en: (d) =>
-      `TMC Water Tanker ${d.vehicleNo} (${d.liters}L) dispatched for ${d.area} (${d.requestCode}). ETA: ~${d.eta} min. Delivery OTP: ${d.otp}.`,
+      `NAGPUR Water Tanker ${d.vehicleNo} (${d.liters}L) dispatched for ${d.area} (${d.requestCode}). ETA: ~${d.eta} min. Delivery OTP: ${d.otp}.`,
     mr: (d) =>
-      `ठामपा पाणी टँकर ${d.vehicleNo} (${d.liters}L) ${d.area} साठी रवाना झाला आहे (${d.requestCode}). अंदाजे वेळ: ${d.eta} मिनिटे. वितरण OTP: ${d.otp}.`,
+      `नागपूर पाणी टँकर ${d.vehicleNo} (${d.liters}L) ${d.area} साठी रवाना झाला आहे (${d.requestCode}). अंदाजे वेळ: ${d.eta} मिनिटे. वितरण OTP: ${d.otp}.`,
     hi: (d) =>
-      `TMC पानी टैंकर ${d.vehicleNo} (${d.liters}L) ${d.area} के लिए रवाना (${d.requestCode})। अनुमानित समय: ${d.eta} मिनट। डिलीवरी OTP: ${d.otp}।`,
+      `NAGPUR पानी टैंकर ${d.vehicleNo} (${d.liters}L) ${d.area} के लिए रवाना (${d.requestCode})। अनुमानित समय: ${d.eta} मिनट। डिलीवरी OTP: ${d.otp}।`,
   },
   TANKER_VERIFIED: {
     en: (d) =>
-      `TMC Water Delivery Verified: Request ${d.requestCode} (${d.liters}L) delivered & verified via QR/OTP at ${d.area}. Thank you!`,
+      `NAGPUR Water Delivery Verified: Request ${d.requestCode} (${d.liters}L) delivered & verified via QR/OTP at ${d.area}. Thank you!`,
     mr: (d) =>
-      `ठामपा पाणी वितरण प्रमाणित: विनंती ${d.requestCode} (${d.liters}L) ${d.area} येथे QR/OTP द्वारे प्रमाणित झाली. धन्यवाद!`,
+      `नागपूर पाणी वितरण प्रमाणित: विनंती ${d.requestCode} (${d.liters}L) ${d.area} येथे QR/OTP द्वारे प्रमाणित झाली. धन्यवाद!`,
     hi: (d) =>
-      `TMC पानी डिलीवरी सत्यापित: अनुरोध ${d.requestCode} (${d.liters}L) ${d.area} पर QR/OTP से सत्यापित हुई। धन्यवाद!`,
+      `NAGPUR पानी डिलीवरी सत्यापित: अनुरोध ${d.requestCode} (${d.liters}L) ${d.area} पर QR/OTP से सत्यापित हुई। धन्यवाद!`,
   },
   SETU_BOOKED: {
     en: (d) =>

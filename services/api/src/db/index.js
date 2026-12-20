@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 const config = require('../config');
-const { SQLITE_SCHEMA_SQL } = require('./schema-sqlite');
+const { SQLITE_SCHEMA_SQL, WARDS_TABLE_SCHEMA_SQL } = require('./schema-sqlite');
 
 let driver = null; // 'mysql' | 'sqlite'
 let mysqlPool = null;
@@ -29,6 +29,81 @@ function normalizeParams(params = []) {
     if (p instanceof Date) return p.toISOString();
     return p;
   });
+}
+
+async function migrateMySqlWards() {
+  const [columns] = await mysqlPool.execute(
+    `SELECT COLUMN_NAME
+       FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'wards'`,
+    [config.MYSQL_DATABASE]
+  );
+  const names = new Set(columns.map((column) => column.COLUMN_NAME));
+
+  // Older installations used a legacy ward column name for this field.
+  // Rename it rather than recreating the table so existing addresses survive.
+  if (names.has('prabhaag_office_address') && !names.has('district_office_address')) {
+    await mysqlPool.query(
+      'ALTER TABLE wards CHANGE COLUMN prabhaag_office_address district_office_address VARCHAR(255) NOT NULL'
+    );
+  }
+
+  if (names.has('population')) {
+    // Zero was the old placeholder for an unknown population, not a real
+    // district population. Keep verified nonzero values and clear placeholders.
+    await mysqlPool.query('ALTER TABLE wards MODIFY COLUMN population INT NULL DEFAULT NULL');
+    await mysqlPool.query('UPDATE wards SET population = NULL WHERE population = 0');
+  }
+}
+
+function migrateSqliteWards() {
+  const columns = sqliteDb.prepare('PRAGMA table_info(wards)').all();
+  const byName = new Map(columns.map((column) => [column.name, column]));
+  const hasLegacyAddress = byName.has('prabhaag_office_address');
+  const hasDistrictAddress = byName.has('district_office_address');
+  const populationColumn = byName.get('population');
+  const populationDefault = populationColumn?.dflt_value;
+  const needsRebuild = hasLegacyAddress || Boolean(
+    populationColumn && populationDefault !== null && String(populationDefault).toUpperCase() !== 'NULL'
+  );
+
+  if (needsRebuild) {
+    // SQLite cannot alter a column default or nullability in place. Rebuild
+    // only wards, with foreign keys temporarily disabled so existing references
+    // remain pointed at the canonical table name.
+    const addressExpression = hasDistrictAddress && hasLegacyAddress
+      ? `COALESCE(NULLIF(district_office_address, ''), prabhaag_office_address)`
+      : hasDistrictAddress ? 'district_office_address' : 'prabhaag_office_address';
+    const populationExpression = populationColumn ? 'NULLIF(population, 0)' : 'NULL';
+
+    sqliteDb.exec('PRAGMA foreign_keys = OFF;');
+    sqliteDb.exec('PRAGMA legacy_alter_table = ON;');
+    try {
+      sqliteDb.exec('BEGIN IMMEDIATE;');
+      sqliteDb.exec('ALTER TABLE wards RENAME TO wards__migration_legacy;');
+      sqliteDb.exec(WARDS_TABLE_SCHEMA_SQL);
+      sqliteDb.exec(`
+        INSERT INTO wards (
+          id, code, name_en, name_mr, name_hi, zone_number, center_lat, center_lng,
+          population, district_office_address, helpline, geojson_polygon, created_at
+        )
+        SELECT
+          id, code, name_en, name_mr, name_hi, zone_number, center_lat, center_lng,
+          ${populationExpression}, ${addressExpression}, helpline, geojson_polygon, created_at
+        FROM wards__migration_legacy;
+      `);
+      sqliteDb.exec('DROP TABLE wards__migration_legacy;');
+      sqliteDb.exec('COMMIT;');
+    } catch (error) {
+      try { sqliteDb.exec('ROLLBACK;'); } catch {}
+      throw error;
+    } finally {
+      sqliteDb.exec('PRAGMA legacy_alter_table = OFF;');
+      sqliteDb.exec('PRAGMA foreign_keys = ON;');
+    }
+  }
+
+  sqliteDb.exec('UPDATE wards SET population = NULL WHERE population = 0;');
 }
 
 async function initMySql() {
@@ -60,6 +135,8 @@ async function initMySql() {
       .replace(/USE\s+\w+\s*;\s*/i, '');
     await mysqlPool.query(raw);
   }
+  await migrateMySqlWards();
+
   // Widen legacy ENUM('en','mr','hi') columns for admin-added Google Translate languages
   const migrations = [
     "ALTER TABLE users MODIFY COLUMN preferred_lang VARCHAR(16) NOT NULL DEFAULT 'en'",
@@ -85,6 +162,7 @@ function initSqlite() {
   sqliteDb.exec('PRAGMA foreign_keys = ON;');
   sqliteDb.exec('PRAGMA busy_timeout = 5000;');
   sqliteDb.exec(SQLITE_SCHEMA_SQL);
+  migrateSqliteWards();
   driver = 'sqlite';
   console.log(`[DB] Connected to SQLite WAL (${config.SQLITE_PATH}) [local dev fallback; MySQL2 active in production]`);
 }

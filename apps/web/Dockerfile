@@ -8,8 +8,8 @@ ARG VITE_GOOGLE_MAPS_API_KEY=""
 ARG VITE_GOOGLE_MAPS_MAP_ID=""
 ENV VITE_GOOGLE_MAPS_API_KEY=$VITE_GOOGLE_MAPS_API_KEY
 ENV VITE_GOOGLE_MAPS_MAP_ID=$VITE_GOOGLE_MAPS_MAP_ID
-RUN npm install --workspace=@ts360/web
-RUN npm --workspace=@ts360/web run build
+RUN npm install --workspace=@nagpur360/web
+RUN npm --workspace=@nagpur360/web run build
 
 FROM nginx:1.27-alpine
 COPY infra/nginx/default.conf /etc/nginx/conf.d/default.conf

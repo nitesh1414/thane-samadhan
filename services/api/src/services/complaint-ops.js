@@ -76,20 +76,27 @@ async function createComplaint(input) {
     resolvedCatCode = cat.code;
   }
 
-  const numLat = Number(lat || 19.2183);
-  const numLng = Number(lng || 72.9781);
+  const numLat = Number(lat || 21.1458);
+  const numLng = Number(lng || 79.0882);
 
-  // Resolve ward via FastAPI GIS point-in-polygon if not explicitly passed
+  // Resolve the district through GIS when no valid district was supplied.
   let resolvedWardId = ward_id ? Number(ward_id) : null;
-  let wardInfo = null;
-  if (resolvedWardId) {
-    wardInfo = await db.queryOne('SELECT * FROM wards WHERE id = ?', [resolvedWardId]);
-  }
+  let wardInfo = resolvedWardId
+    ? await db.queryOne('SELECT * FROM wards WHERE id = ?', [resolvedWardId])
+    : null;
   if (!wardInfo) {
     const geoWard = await fastapi.resolveWard(numLat, numLng);
-    resolvedWardId = geoWard?.ward_id || 1;
-    wardInfo = await db.queryOne('SELECT * FROM wards WHERE id = ?', [resolvedWardId]);
+    if (geoWard?.ward_id) {
+      resolvedWardId = Number(geoWard.ward_id);
+      wardInfo = await db.queryOne('SELECT * FROM wards WHERE id = ?', [resolvedWardId]);
+    }
   }
+  if (!wardInfo) {
+    const fallbackWard = await db.queryOne('SELECT * FROM wards ORDER BY zone_number ASC LIMIT 1');
+    wardInfo = fallbackWard || null;
+    resolvedWardId = fallbackWard?.id || null;
+  }
+  if (!wardInfo) throw new Error('No Nagpur districts are configured in the database.');
 
   // Optional AI triage summary
   const triage = await fastapi.triageComplaint({
@@ -109,7 +116,7 @@ async function createComplaint(input) {
   const slaDueIso = new Date(now.getTime() + slaHours * 3600 * 1000).toISOString();
   const ticketNo = await generateTicketNo();
 
-  // Auto-assign to Ward Officer + least-loaded Field Staff
+  // Auto-assign to District Coordinator + least-loaded Field Staff
   const { officerId, fieldId } = await computeAutoAssignment(wardInfo.id, cat.department);
   const initialStatus = fieldId ? 'ASSIGNED' : 'SUBMITTED';
 
@@ -138,7 +145,7 @@ async function createComplaint(input) {
      VALUES (?, ?, ?, 'CITIZEN', 'CREATED', 'SUBMITTED', ?, ?, ?, ?)`,
     [
       complaintId, citizen_id, citizen_name.trim(),
-      `Submitted via ${channel}. GIS auto-detected ${wardInfo.name_en} Ward. SLA target: ${slaHours} hours.`,
+      `Submitted via ${channel}. GIS auto-detected ${wardInfo.name_en} district. SLA target: ${slaHours} hours.`,
       numLat, numLng, nowIso,
     ]
   );
@@ -148,7 +155,7 @@ async function createComplaint(input) {
     await db.execute(
       `INSERT INTO complaint_updates (complaint_id, actor_name, actor_role, event_type, from_status, to_status, note, created_at)
        VALUES (?, 'GIS Routing Engine', 'SYSTEM', 'ASSIGNED', 'SUBMITTED', 'ASSIGNED', ?, ?)`,
-      [complaintId, `Auto-assigned to ${fUser?.full_name || 'Field Staff'} (${fUser?.designation || 'Field'}) via ward load-balancer.`, nowIso]
+      [complaintId, `Auto-assigned to ${fUser?.full_name || 'Field Staff'} (${fUser?.designation || 'Field'}) via district load-balancer.`, nowIso]
     );
     queuePush({
       userId: fieldId,
@@ -181,7 +188,7 @@ async function createComplaint(input) {
   }
 
   // Queue automated WhatsApp receipt
-  const trackUrl = `${config.APP_PUBLIC_URL.replace(/\/$/, '')}/track/${ticketNo}`;
+  const trackUrl = `${config.APP_PUBLIC_URL.replace(/\/$/, '')}/nagpur/track/${ticketNo}`;
   queueWhatsApp({
     phone: cleanPhone,
     templateName: 'COMPLAINT_CREATED',
@@ -195,7 +202,7 @@ async function createComplaint(input) {
   await cache.del('public:stats');
 
   const full = await getComplaintFullById(complaintId);
-  const qrDataUrl = await QRCode.toDataURL(`TS360:COMPLAINT:${ticketNo}`, { margin: 1, width: 220 });
+  const qrDataUrl = await QRCode.toDataURL(`NAG360:COMPLAINT:${ticketNo}`, { margin: 1, width: 220 });
 
   ws.broadcast(
     'COMPLAINT_CREATED',

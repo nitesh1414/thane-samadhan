@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { COLORS, mobileApi } from '@ts360/mobile-core';
+import { COLORS, mobileApi } from '@nagpur360/mobile-core';
 
 export default function OfficerSla() {
   const [breached, setBreached] = useState<any[]>([]);

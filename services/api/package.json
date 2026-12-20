@@ -1,5 +1,5 @@
 {
-  "name": "@ts360/api",
+  "name": "@nagpur360/api",
   "version": "1.0.0",
   "private": true,
   "type": "commonjs",
@@ -8,7 +8,7 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "seed": "node src/db/seed-cli.js",
-    "test": "node --test test/api.test.js"
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "bullmq": "^5.53.0",

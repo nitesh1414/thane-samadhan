@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { COLORS, useMobile } from '@ts360/mobile-core';
+import { COLORS, useMobile } from '@nagpur360/mobile-core';
 
 export default function OfficerProfile() {
   const { user, signOut } = useMobile();
@@ -8,7 +8,7 @@ export default function OfficerProfile() {
     <View style={styles.root}>
       <View style={styles.card}>
         <Text style={styles.name}>{user?.full_name}</Text>
-        <Text style={styles.meta}>{user?.role} · {user?.designation || 'TMC Officer'}</Text>
+        <Text style={styles.meta}>{user?.role} · {user?.designation || 'Nagpur Division Officer'}</Text>
         <Text style={styles.meta}>Phone: {user?.phone}</Text>
       </View>
       <TouchableOpacity style={styles.logout} onPress={signOut}>

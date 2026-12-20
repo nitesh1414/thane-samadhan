@@ -1,8 +1,8 @@
-# Thane Samadhan 360 — Kubernetes Manifests (India Region: ap-south-1 / MeitY MeghRaj GI Cloud)
+# Nagpur Samadhan 360 — Kubernetes Manifests (India Region: ap-south-1 / MeitY MeghRaj GI Cloud)
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: thane-samadhan
+  name: nagpur-samadhan
   labels:
     region: ap-south-1
     data-residency: india
@@ -10,39 +10,39 @@ metadata:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: ts360-config
-  namespace: thane-samadhan
+  name: nagpur360-config
+  namespace: nagpur-samadhan
 data:
   NODE_ENV: "production"
   TZ: "Asia/Kolkata"
   CLOUD_REGION: "ap-south-1"
   DB_CLIENT: "mysql"
-  INTELLIGENCE_URL: "http://ts360-intelligence:8001"
+  INTELLIGENCE_URL: "http://nagpur360-intelligence:8001"
   DEMO_OTP_MODE: "false"
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ts360-api
-  namespace: thane-samadhan
+  name: nagpur360-api
+  namespace: nagpur-samadhan
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: ts360-api
+      app: nagpur360-api
   template:
     metadata:
       labels:
-        app: ts360-api
+        app: nagpur360-api
     spec:
       containers:
         - name: api
-          image: ghcr.io/thanecity/ts360-api:latest
+          image: ghcr.io/nagpur-samadhan/nagpur360-api:latest
           ports:
             - containerPort: 4000
           envFrom:
-            - configMapRef: { name: ts360-config }
-            - secretRef: { name: ts360-secrets }
+            - configMapRef: { name: nagpur360-config }
+            - secretRef: { name: nagpur360-secrets }
           readinessProbe:
             httpGet: { path: /api/v1/health, port: 4000 }
             initialDelaySeconds: 10
@@ -54,10 +54,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: ts360-api
-  namespace: thane-samadhan
+  name: nagpur360-api
+  namespace: nagpur-samadhan
 spec:
-  selector: { app: ts360-api }
+  selector: { app: nagpur360-api }
   ports:
     - port: 4000
       targetPort: 4000
@@ -65,26 +65,26 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ts360-intelligence
-  namespace: thane-samadhan
+  name: nagpur360-intelligence
+  namespace: nagpur-samadhan
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: ts360-intelligence
+      app: nagpur360-intelligence
   template:
     metadata:
       labels:
-        app: ts360-intelligence
+        app: nagpur360-intelligence
     spec:
       containers:
         - name: intelligence
-          image: ghcr.io/thanecity/ts360-intelligence:latest
+          image: ghcr.io/nagpur-samadhan/nagpur360-intelligence:latest
           ports:
             - containerPort: 8001
           envFrom:
-            - configMapRef: { name: ts360-config }
-            - secretRef: { name: ts360-secrets }
+            - configMapRef: { name: nagpur360-config }
+            - secretRef: { name: nagpur360-secrets }
           readinessProbe:
             httpGet: { path: /health, port: 8001 }
             initialDelaySeconds: 8
@@ -96,10 +96,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: ts360-intelligence
-  namespace: thane-samadhan
+  name: nagpur360-intelligence
+  namespace: nagpur-samadhan
 spec:
-  selector: { app: ts360-intelligence }
+  selector: { app: nagpur360-intelligence }
   ports:
     - port: 8001
       targetPort: 8001
@@ -107,32 +107,32 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ts360-web
-  namespace: thane-samadhan
+  name: nagpur360-web
+  namespace: nagpur-samadhan
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: ts360-web
+      app: nagpur360-web
   template:
     metadata:
       labels:
-        app: ts360-web
+        app: nagpur360-web
     spec:
       containers:
         - name: web
-          image: ghcr.io/thanecity/ts360-web:latest
+          image: ghcr.io/nagpur-samadhan/nagpur360-web:latest
           ports:
             - containerPort: 80
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: ts360-web
-  namespace: thane-samadhan
+  name: nagpur360-web
+  namespace: nagpur-samadhan
 spec:
   type: LoadBalancer
-  selector: { app: ts360-web }
+  selector: { app: nagpur360-web }
   ports:
     - port: 80
       targetPort: 80
@@ -140,13 +140,13 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: ts360-api-hpa
-  namespace: thane-samadhan
+  name: nagpur360-api-hpa
+  namespace: nagpur-samadhan
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: ts360-api
+    name: nagpur360-api
   minReplicas: 3
   maxReplicas: 15
   metrics:

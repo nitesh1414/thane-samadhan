@@ -244,7 +244,7 @@ def get_officer_performance() -> List[Dict[str, Any]]:
                 "department": s["department"] or "General",
                 "designation": s["designation"] or s["role"],
                 "employee_code": s["employee_code"],
-                "ward_name": s["ward_name"] or "TMC HQ",
+                "ward_name": s["ward_name"] or "Nagpur Division",
                 "is_on_duty": bool(s["is_on_duty"]),
                 "assigned": assigned,
                 "open": open_cnt,

@@ -86,8 +86,8 @@ export interface Ward {
   zone_number: number;
   center_lat: number;
   center_lng: number;
-  population: number;
-  prabhaag_office_address: string;
+  population: number | null;
+  district_office_address: string;
   helpline: string;
   geojson?: {
     type: 'Polygon';

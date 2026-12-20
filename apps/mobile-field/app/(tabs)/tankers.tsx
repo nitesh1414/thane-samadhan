@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { COLORS, mobileApi } from '@ts360/mobile-core';
+import { COLORS, mobileApi } from '@nagpur360/mobile-core';
 
 export default function FieldTankers() {
   const [deliveries, setDeliveries] = useState<any[]>([]);

@@ -153,7 +153,7 @@ router.get('/export.csv', requireAuth, requireRole(...OFFICER_ROLES), async (_re
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', 'attachment; filename="thane-samadhan-complaints.csv"');
+  res.setHeader('Content-Disposition', 'attachment; filename="nagpur-samadhan-complaints.csv"');
   res.send(csv);
 });
 
@@ -170,7 +170,7 @@ router.get('/track/:ticketNo', optionalAuth, async (req, res) => {
     full.citizen_phone = full.citizen_phone ? `******${full.citizen_phone.slice(-4)}` : '';
     full.updates = full.updates.filter((u) => !u.is_internal);
   }
-  const qr_data_url = await QRCode.toDataURL(`TS360:COMPLAINT:${full.ticket_no}`, { margin: 1, width: 200 });
+  const qr_data_url = await QRCode.toDataURL(`NAG360:COMPLAINT:${full.ticket_no}`, { margin: 1, width: 200 });
   res.json({ complaint: full, qr_data_url });
 });
 
@@ -183,7 +183,7 @@ router.get('/:id', requireAuth, async (req, res) => {
     return res.status(403).json({ error: 'Forbidden.' });
   }
   if (!isStaff) full.updates = full.updates.filter((u) => !u.is_internal);
-  const qr_data_url = await QRCode.toDataURL(`TS360:COMPLAINT:${full.ticket_no}`, { margin: 1, width: 200 });
+  const qr_data_url = await QRCode.toDataURL(`NAG360:COMPLAINT:${full.ticket_no}`, { margin: 1, width: 200 });
   res.json({ complaint: full, qr_data_url });
 });
 
@@ -199,8 +199,8 @@ router.post('/', optionalAuth, upload.array('photos', 4), async (req, res) => {
       description: z.string().min(4).max(3000),
       address: z.string().min(3).max(255),
       landmark: z.string().max(160).optional().nullable(),
-      lat: z.coerce.number().min(18.9).max(19.6).default(19.2183),
-      lng: z.coerce.number().min(72.7).max(73.4).default(72.9781),
+      lat: z.coerce.number().min(19.7).max(21.4).default(21.1458),
+      lng: z.coerce.number().min(78.4).max(80.4).default(79.0882),
       ward_id: z.coerce.number().optional().nullable(),
       channel: z.enum(['WEB', 'MOBILE', 'QR', 'WHATSAPP', 'HELPLINE']).optional(),
       qr_asset_code: z.string().max(100).optional().nullable(),
@@ -434,7 +434,7 @@ router.patch('/:id/status', requireAuth, requireRole(...STAFF_ROLES), async (req
   );
 
   if (nextStatus === 'RESOLVED' && comp.status !== 'RESOLVED') {
-    const trackUrl = `${config.APP_PUBLIC_URL.replace(/\/$/, '')}/track/${comp.ticket_no}`;
+    const trackUrl = `${config.APP_PUBLIC_URL.replace(/\/$/, '')}/nagpur/track/${comp.ticket_no}`;
     queueWhatsApp({
       phone: comp.citizen_phone,
       templateName: 'COMPLAINT_RESOLVED',

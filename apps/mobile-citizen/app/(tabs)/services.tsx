@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { COLORS, mobileApi, useMobile } from '@ts360/mobile-core';
+import { COLORS, mobileApi, useMobile } from '@nagpur360/mobile-core';
 
 export default function CitizenServices() {
   const { signOut, user } = useMobile();
@@ -20,7 +20,7 @@ export default function CitizenServices() {
       {tankers.slice(0, 4).map((t) => (
         <View key={t.id} style={styles.card}>
           <Text style={styles.title}>{t.vehicle_no} · {t.status}</Text>
-          <Text style={styles.meta}>{t.ward_name_en || 'Thane'} · {t.driver_name} · {(t.capacity_liters / 1000).toFixed(0)} KL</Text>
+          <Text style={styles.meta}>{t.ward_name_en || 'Nagpur'} · {t.driver_name} · {(t.capacity_liters / 1000).toFixed(0)} KL</Text>
         </View>
       ))}
 

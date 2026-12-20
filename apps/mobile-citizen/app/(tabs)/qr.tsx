@@ -1,15 +1,15 @@
 import React from 'react';
 import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { parseQrPayload } from '@ts360/shared';
-import { mobileApi, QrScannerView } from '@ts360/mobile-core';
+import { parseQrPayload } from '@nagpur360/shared';
+import { mobileApi, QrScannerView } from '@nagpur360/mobile-core';
 
 export default function CitizenQr() {
   const router = useRouter();
 
   const handleScan = async (raw: string) => {
     const parsed = parseQrPayload(raw);
-    if (parsed.type === 'COMPLAINT' && parsed.code) {
+    if (parsed.kind === 'COMPLAINT' && parsed.code) {
       router.push({ pathname: '/(tabs)/track', params: { ticket: parsed.code } });
       return;
     }
@@ -35,5 +35,5 @@ export default function CitizenQr() {
     }
   };
 
-  return <QrScannerView onScanned={handleScan} title="Scan TMC QR Sticker or Ticket" />;
+  return <QrScannerView onScanned={handleScan} title="Scan Nagpur district QR sticker or ticket" />;
 }

@@ -5,7 +5,7 @@ import { COLORS } from '../theme';
 
 export function QrScannerView({
   onScanned,
-  title = 'Scan Municipal QR Code',
+  title = 'Scan Civic QR Code',
 }: {
   onScanned: (data: string) => void;
   title?: string;
@@ -25,7 +25,7 @@ export function QrScannerView({
       <Text style={styles.title}>{title}</Text>
       {!permission?.granted ? (
         <View style={styles.permBox}>
-          <Text style={styles.permText}>Camera permission is needed to scan TMC street QR stickers and complaint receipts.</Text>
+          <Text style={styles.permText}>Camera permission is needed to scan Nagpur district QR stickers and complaint receipts.</Text>
           <TouchableOpacity style={styles.btnPrimary} onPress={requestPermission}>
             <Text style={styles.btnText}>Grant Camera Permission</Text>
           </TouchableOpacity>
@@ -33,7 +33,7 @@ export function QrScannerView({
       ) : (
         <View style={styles.cameraWrap}>
           <CameraView
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
             facing="back"
             barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
             onBarcodeScanned={
@@ -55,7 +55,7 @@ export function QrScannerView({
           style={styles.input}
           value={manual}
           onChangeText={setManual}
-          placeholder="Or enter code (TS360:ASSET:...)"
+          placeholder="Or enter code (NAG360:ASSET:...)"
           placeholderTextColor={COLORS.muted}
           autoCapitalize="characters"
         />

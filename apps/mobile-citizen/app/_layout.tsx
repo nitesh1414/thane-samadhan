@@ -2,7 +2,7 @@ import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
-import { COLORS, MobileProvider, OtpLoginScreen, useMobile } from '@ts360/mobile-core';
+import { COLORS, MobileProvider, OtpLoginScreen, useMobile } from '@nagpur360/mobile-core';
 
 function Gate() {
   const { user, ready } = useMobile();
@@ -16,9 +16,9 @@ function Gate() {
   if (!user) {
     return (
       <OtpLoginScreen
-        appTitle="Thane Samadhan 360"
+        appTitle="Nagpur Samadhan 360"
         subtitle="Citizen Portal · Report Issues, Track SLA, Tankers & Setu"
-        demoPhone="9820111222"
+        demoPhone="9120111222"
         demoLabel="Priya Kulkarni (Citizen)"
       />
     );

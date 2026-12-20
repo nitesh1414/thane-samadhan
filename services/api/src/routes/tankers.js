@@ -83,8 +83,8 @@ router.post('/requests', optionalAuth, async (req, res) => {
       society_or_area: z.string().min(2).max(180),
       address: z.string().min(3).max(255),
       ward_id: z.coerce.number().optional(),
-      dest_lat: z.coerce.number().default(19.1905),
-      dest_lng: z.coerce.number().default(73.0495),
+      dest_lat: z.coerce.number().default(21.1458),
+      dest_lng: z.coerce.number().default(79.0882),
       quantity_liters: z.coerce.number().int().min(5000).max(20000).default(10000),
       notes: z.string().max(400).optional(),
     })
@@ -95,10 +95,15 @@ router.post('/requests', optionalAuth, async (req, res) => {
   let wardId = parsed.data.ward_id;
   if (!wardId) {
     const w = await fastapi.resolveWard(parsed.data.dest_lat, parsed.data.dest_lng);
-    wardId = w?.ward_id || 9;
+    wardId = w?.ward_id || null;
   }
+  if (!wardId) {
+    const fallbackWard = await db.queryOne('SELECT id FROM wards ORDER BY zone_number ASC LIMIT 1');
+    wardId = fallbackWard?.id || null;
+  }
+  if (!wardId) return res.status(400).json({ error: 'No Nagpur districts are configured in the database.' });
   const cnt = await db.queryOne('SELECT COUNT(*) AS c FROM tanker_deliveries');
-  const code = `TNK-${new Date().getUTCFullYear()}-${String(Number(cnt?.c || 0) + 301).padStart(4, '0')}`;
+  const code = `TNK-NAG-${new Date().getUTCFullYear()}-${String(Number(cnt?.c || 0) + 301).padStart(4, '0')}`;
   const otp = String(crypto.randomInt(1000, 9999));
   const nowIso = db.nowSql();
 

@@ -6,9 +6,9 @@ const { queueWhatsApp, queuePush } = require('./notifications');
 /**
  * Checks all open complaints against their SLA deadlines and applies automated
  * multi-tier escalation:
- *   L1: Breached -> Ward Officer
+ *   L1: Breached -> District Coordinator
  *   L2: > 1.5x SLA elapsed (or > 12h overdue) -> Deputy / Dept Officer
- *   L3: > 2.0x SLA elapsed (or > 24h overdue) -> Municipal Commissioner / Admin
+ *   L3: > 2.0x SLA elapsed (or > 24h overdue) -> Divisional Commissioner / Admin
  */
 async function runSlaSweep() {
   const now = new Date();
@@ -61,7 +61,7 @@ async function runSlaSweep() {
 
       const toName =
         targetUser?.full_name ||
-        (targetLevel === 1 ? 'Ward Officer' : targetLevel === 2 ? 'Deputy Commissioner' : 'Municipal Commissioner');
+        (targetLevel === 1 ? 'District Coordinator' : targetLevel === 2 ? 'Deputy Commissioner' : 'Divisional Commissioner');
       const reason = `Automated SLA breach escalation (${overdueHrs.toFixed(1)}h past ${slaHrs}h SLA deadline)`;
 
       await db.execute(

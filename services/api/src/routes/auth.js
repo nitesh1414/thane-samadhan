@@ -128,7 +128,7 @@ router.post('/otp/verify', otpLimiter, async (req, res) => {
   );
 
   if (!user) {
-    const name = (parsed.data.full_name || '').trim() || `Thane Citizen ${phone.slice(-4)}`;
+    const name = (parsed.data.full_name || '').trim() || `Nagpur Citizen ${phone.slice(-4)}`;
     const lang = parsed.data.preferred_lang || 'en';
     const ins = await db.execute(
       `INSERT INTO users (phone, full_name, role, preferred_lang, created_at, updated_at)

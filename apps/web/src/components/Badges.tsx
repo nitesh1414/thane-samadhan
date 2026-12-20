@@ -22,7 +22,7 @@ import {
   type ComplaintChannel,
   type ComplaintPriority,
   type ComplaintStatus,
-} from '@ts360/shared';
+} from '@nagpur360/shared';
 import { formatDurationMs } from '../lib/format';
 
 const STATUS_LABELS: Record<ComplaintStatus, string> = {

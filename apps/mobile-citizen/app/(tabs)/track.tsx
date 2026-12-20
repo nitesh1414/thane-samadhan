@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import type { Complaint } from '@ts360/shared';
-import { COLORS, mobileApi } from '@ts360/mobile-core';
+import type { Complaint } from '@nagpur360/shared';
+import { COLORS, mobileApi } from '@nagpur360/mobile-core';
 
 export default function CitizenTrack() {
   const params = useLocalSearchParams<{ ticket?: string }>();
-  const [query, setQuery] = useState(params.ticket || 'TMC-2026-00101');
+  const [query, setQuery] = useState(params.ticket || 'NAG-2026-00101');
   const [detail, setDetail] = useState<Complaint | null>(null);
 
   const search = async (code?: string) => {
@@ -30,7 +30,7 @@ export default function CitizenTrack() {
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
       <View style={styles.row}>
-        <TextInput style={styles.input} value={query} onChangeText={setQuery} autoCapitalize="characters" placeholder="TMC-2026-00101" />
+        <TextInput style={styles.input} value={query} onChangeText={setQuery} autoCapitalize="characters" placeholder="NAG-2026-00101" />
         <TouchableOpacity style={styles.btn} onPress={() => search()}>
           <Text style={styles.btnTxt}>Track</Text>
         </TouchableOpacity>

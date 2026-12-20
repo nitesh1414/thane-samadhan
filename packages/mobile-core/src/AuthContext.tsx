@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import * as Network from 'expo-network';
-import { DEFAULT_TRANSLATOR_LANGUAGES, type Language, type TranslatorLanguage, type User } from '@ts360/shared';
+import { DEFAULT_TRANSLATOR_LANGUAGES, type Language, type TranslatorLanguage, type User } from '@nagpur360/shared';
 import { clearMobileSession, getStoredUser, mobileApi, saveMobileSession } from './api';
 import { getPendingCount, syncOfflineQueue } from './sqlite';
 import { registerForPushNotifications } from './notifications';

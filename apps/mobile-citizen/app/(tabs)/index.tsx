@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { WHATSAPP_LINK_NUMBER } from '@ts360/shared';
-import { COLORS, mobileApi, useMobile } from '@ts360/mobile-core';
+import { WHATSAPP_LINK_NUMBER } from '@nagpur360/shared';
+import { COLORS, mobileApi, useMobile } from '@nagpur360/mobile-core';
 
 export default function CitizenHome() {
   const router = useRouter();
@@ -16,7 +16,7 @@ export default function CitizenHome() {
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
       <View style={styles.banner}>
-        <Text style={styles.greet}>Thane Samadhan 360</Text>
+        <Text style={styles.greet}>Nagpur Samadhan 360</Text>
         <Text style={styles.sub}>Namaste, {user?.full_name} · {isOnline ? 'Online' : 'Offline (SQLite ready)'}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.langRow}>
           {languages.map((l) => (
@@ -70,9 +70,9 @@ export default function CitizenHome() {
 
       <TouchableOpacity
         style={styles.waBtn}
-        onPress={() => Linking.openURL(`https://wa.me/${WHATSAPP_LINK_NUMBER}?text=HI`)}
+        onPress={() => Linking.openURL(WHATSAPP_LINK_NUMBER ? `https://wa.me/${WHATSAPP_LINK_NUMBER}?text=HI` : 'https://divcomnagpur.maharashtra.gov.in/en/contact-us/')}
       >
-        <Text style={styles.waTxt}>Report via Official WhatsApp Cloud Bot</Text>
+        <Text style={styles.waTxt}>{WHATSAPP_LINK_NUMBER ? 'Report via Official WhatsApp Cloud Bot' : 'Official contact & WhatsApp guidance'}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

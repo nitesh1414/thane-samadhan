@@ -39,7 +39,7 @@ router.get('/officers.csv', requireAuth, requireRole(...ADMIN_ROLES), async (_re
   try {
     const csv = await fastapi.callFastApi('/api/analytics/officers.csv', {}, 4000);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="thane-officer-performance.csv"');
+    res.setHeader('Content-Disposition', 'attachment; filename="nagpur-officer-performance.csv"');
     res.send(csv);
   } catch (err) {
     res.status(503).json({ error: 'Unable to export CSV right now.' });

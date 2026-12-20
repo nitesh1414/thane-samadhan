@@ -19,7 +19,7 @@ export async function registerForPushNotifications(): Promise<string | null> {
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('civic-alerts', {
-      name: 'Thane Samadhan 360 Alerts',
+      name: 'Nagpur Samadhan 360 Alerts',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: '#D95D16',

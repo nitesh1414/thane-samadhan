@@ -1,7 +1,7 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { COLORS, MobileProvider, OtpLoginScreen, useMobile } from '@ts360/mobile-core';
+import { COLORS, MobileProvider, OtpLoginScreen, useMobile } from '@nagpur360/mobile-core';
 import { ActivityIndicator, View } from 'react-native';
 
 function Gate() {
@@ -16,10 +16,10 @@ function Gate() {
   if (!user) {
     return (
       <OtpLoginScreen
-        appTitle="TS360 Field Staff"
+        appTitle="Nagpur Samadhan 360 Field Staff"
         subtitle="Offline-First SQLite App · GPS Verify, Before/After Photos & QR"
-        demoPhone="9820333401"
-        demoLabel="Suresh Patil (Field Staff)"
+        demoPhone="9120333401"
+        demoLabel="Aarav Deshpande (Field Staff)"
       />
     );
   }

@@ -3,8 +3,8 @@ import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, TextInpu
 import { useLocalSearchParams } from 'expo-router';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
-import { THANE_CENTER, type Category } from '@ts360/shared';
-import { COLORS, enqueueOfflineMutation, mobileApi, uploadComplaintPhoto, useMobile } from '@ts360/mobile-core';
+import { NAGPUR_CENTER, type Category } from '@nagpur360/shared';
+import { COLORS, enqueueOfflineMutation, mobileApi, uploadComplaintPhoto, useMobile } from '@nagpur360/mobile-core';
 
 export default function CitizenReport() {
   const params = useLocalSearchParams<{ assetCode?: string; address?: string; lat?: string; lng?: string }>();
@@ -14,8 +14,8 @@ export default function CitizenReport() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [address, setAddress] = useState(params.address || '');
-  const [lat, setLat] = useState<number>(params.lat ? Number(params.lat) : THANE_CENTER.lat);
-  const [lng, setLng] = useState<number>(params.lng ? Number(params.lng) : THANE_CENTER.lng);
+  const [lat, setLat] = useState<number>(params.lat ? Number(params.lat) : NAGPUR_CENTER.lat);
+  const [lng, setLng] = useState<number>(params.lng ? Number(params.lng) : NAGPUR_CENTER.lng);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -43,13 +43,13 @@ export default function CitizenReport() {
       category_code: categoryCode,
       title: title.trim(),
       description: description.trim() || title.trim(),
-      address: address.trim() || 'Thane, Maharashtra',
+      address: address.trim() || 'Nagpur, Maharashtra',
       lat,
       lng,
       channel: params.assetCode ? 'QR' : 'MOBILE',
       qr_asset_code: params.assetCode || undefined,
       citizen_name: user?.full_name || 'Citizen',
-      citizen_phone: user?.phone || '9820111222',
+      citizen_phone: user?.phone || '9120111222',
       language: lang,
     };
 
@@ -105,7 +105,7 @@ export default function CitizenReport() {
       <TextInput style={[styles.input, { height: 90, textAlignVertical: 'top' }]} multiline value={description} onChangeText={setDescription} placeholder="Describe severity, landmark, and time..." />
 
       <Text style={styles.lbl}>Address / Landmark</Text>
-      <TextInput style={styles.input} value={address} onChangeText={setAddress} placeholder="Road name, society, ward" />
+      <TextInput style={styles.input} value={address} onChangeText={setAddress} placeholder="Road name, society, district" />
 
       <View style={styles.row}>
         <TouchableOpacity style={styles.secBtn} onPress={captureGps}>

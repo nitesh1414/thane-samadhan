@@ -34,7 +34,7 @@ async function start() {
   tankerTimer.unref();
 
   server.listen(config.PORT, '0.0.0.0', () => {
-    console.log(`[API] Thane Samadhan 360 API listening on http://0.0.0.0:${config.PORT} (region=${config.APP_REGION})`);
+    console.log(`[API] Nagpur Samadhan 360 API listening on http://0.0.0.0:${config.PORT} (region=${config.APP_REGION})`);
   });
 
   const shutdown = async () => {

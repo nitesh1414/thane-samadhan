@@ -3,22 +3,28 @@ import jsQR from 'jsqr';
 import { Camera, QrCode, X } from 'lucide-react';
 
 const SAMPLE_CODES = [
-  { label: 'Manpada Road Point', code: 'TS360:ASSET:TMC-MJW-RD-204' },
-  { label: 'Talao Pali Waste Bin', code: 'TS360:ASSET:TMC-NPD-BIN-101' },
-  { label: 'Wagle Streetlight #309', code: 'TS360:ASSET:TMC-WGL-SL-309' },
-  { label: 'Diva Tanker Point', code: 'TS360:ASSET:TMC-DVA-WP-401' },
+  { label: 'Nagpur asset point', code: 'NAG360:ASSET:NAG-NAG-BIN-101' },
+  { label: 'Wardha road point', code: 'NAG360:ASSET:WRD-RD-204' },
+  { label: 'Bhandara streetlight', code: 'NAG360:ASSET:BHD-SL-309' },
+  { label: 'Gondia water point', code: 'NAG360:ASSET:GON-WP-401' },
 ];
 
 export function QrScannerModal({
   open,
   onClose,
   onScan,
-  title = 'Scan Municipal QR Code',
+  title = 'Scan Civic QR Code',
+  samples = SAMPLE_CODES,
+  description = 'Point your camera at a civic asset QR sticker or complaint receipt.',
+  manualPlaceholder = 'Or paste a civic QR code',
 }: {
   open: boolean;
   onClose: () => void;
   onScan: (code: string) => void;
   title?: string;
+  samples?: Array<{ label: string; code: string }>;
+  description?: string;
+  manualPlaceholder?: string;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -114,9 +120,7 @@ export function QrScannerModal({
           ) : (
             <div className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center">
               <Camera className="w-8 h-8 text-civic-700 mx-auto mb-2" />
-              <p className="text-xs text-slate-600 mb-3">
-                Point your camera at any TMC street QR sticker, complaint receipt, or tanker delivery point.
-              </p>
+              <p className="text-xs text-slate-600 mb-3">{description}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -146,7 +150,7 @@ export function QrScannerModal({
               type="text"
               value={manual}
               onChange={(e) => setManual(e.target.value)}
-              placeholder="Or paste code (e.g. TS360:ASSET:...)"
+              placeholder={manualPlaceholder}
               className="input-field !py-2 text-xs font-mono"
             />
             <button type="submit" className="btn-accent !py-2 !text-xs shrink-0">
@@ -156,10 +160,10 @@ export function QrScannerModal({
 
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">
-              Quick Sample TMC QR Stickers
+              Quick Sample QR Stickers
             </div>
             <div className="grid grid-cols-2 gap-1.5">
-              {SAMPLE_CODES.map((s) => (
+              {samples.map((s) => (
                 <button
                   key={s.code}
                   type="button"

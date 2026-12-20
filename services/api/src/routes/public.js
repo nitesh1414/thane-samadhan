@@ -65,6 +65,7 @@ router.get('/stats', async (_req, res) => {
 
   const total = Number(tot?.cnt || 0);
   const breachedCnt = Number(breached?.cnt || 0);
+  const wardCount = await db.queryOne('SELECT COUNT(*) AS cnt FROM wards');
   const payload = {
     total_complaints: total,
     resolved_complaints: Number(resolved?.cnt || 0),
@@ -73,7 +74,7 @@ router.get('/stats', async (_req, res) => {
     avg_resolution_hours: avgHours,
     active_tankers: Number(tankers?.cnt || 0),
     upcoming_setu: Number(setu?.cnt || 0),
-    wards_covered: 9,
+    wards_covered: Number(wardCount?.cnt || 0),
   };
   await cache.set('public:stats', payload, 20);
   res.json(payload);

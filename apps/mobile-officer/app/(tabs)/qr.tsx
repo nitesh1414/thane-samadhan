@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert } from 'react-native';
-import { QrScannerView, mobileApi } from '@ts360/mobile-core';
+import { QrScannerView, mobileApi } from '@nagpur360/mobile-core';
 
 export default function OfficerQr() {
   return (

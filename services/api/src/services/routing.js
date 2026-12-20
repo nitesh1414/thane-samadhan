@@ -1,7 +1,7 @@
 const db = require('../db');
 
 /**
- * Automatic ward-wise & department-wise complaint routing with load-balancing
+ * Automatic district-wise & department-wise complaint routing with load-balancing
  * across active, on-duty field staff.
  */
 async function computeAutoAssignment(wardId, department) {
@@ -13,7 +13,7 @@ async function computeAutoAssignment(wardId, department) {
 
   let officerId = rule?.ward_officer_id || null;
   if (!officerId) {
-    // Fallback to ward officer assigned to this ward
+    // Fallback to the coordinator assigned to this district
     const wardOfficer = await db.queryOne(
       `SELECT id FROM users WHERE role = 'WARD_OFFICER' AND ward_id = ? AND is_active = 1 ORDER BY id LIMIT 1`,
       [wardId]
@@ -47,7 +47,7 @@ async function computeAutoAssignment(wardId, department) {
     if (candidates.length) {
       fieldId = candidates[0].id;
     } else {
-      // Cross-ward fallback if ward has no registered field staff yet
+      // Cross-district fallback if the district has no registered field staff yet
       const anyStaff = await db.queryOne(
         `SELECT u.id,
                 (SELECT COUNT(*) FROM complaints c
@@ -77,7 +77,7 @@ async function generateTicketNo() {
   const row = await db.queryOne(`SELECT COUNT(*) AS cnt FROM complaints`);
   let seq = Number(row?.cnt || 0) + 101;
   while (true) {
-    const candidate = `TMC-${year}-${String(seq).padStart(5, '0')}`;
+    const candidate = `NAG-${year}-${String(seq).padStart(5, '0')}`;
     const exists = await db.queryOne(`SELECT id FROM complaints WHERE ticket_no = ?`, [candidate]);
     if (!exists) return candidate;
     seq += 1;

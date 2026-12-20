@@ -6,7 +6,7 @@ COPY packages/shared/package.json ./packages/shared/
 COPY services/api/package.json ./services/api/
 COPY apps/web/package.json ./apps/web/
 
-RUN npm install --omit=dev --workspace=@ts360/api
+RUN npm install --omit=dev --workspace=@nagpur360/api
 
 COPY database ./database
 COPY services/api ./services/api
